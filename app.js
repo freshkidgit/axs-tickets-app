@@ -3,8 +3,8 @@ const SUPABASE_URL = 'https://whpwbrfzugilfwnejddv.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndocHdicmZ6dWdpbGZ3bmVqZGR2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0MzA5MjEsImV4cCI6MjExMzAwNjkyMX0.w7BxLESRMztrtaJ60INR11ZxnIyTE6E3Pi61H0-MAQo';
 const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
-const STORAGE_KEY_EVENTS = 'axs_mobile_events_v3';
-const STORAGE_KEY_PROFILE = 'axs_mobile_profile_v3';
+const STORAGE_KEY_EVENTS = 'axs_mobile_events_v4';
+const STORAGE_KEY_PROFILE = 'axs_mobile_profile_v4';
 const STORAGE_KEY_TRANSFERS = 'axs_mobile_transfers_v3';
 
 const DEFAULT_THEME = {
@@ -12,76 +12,43 @@ const DEFAULT_THEME = {
   bgSurface: '#0b1942',
   blue: '#0066cc',
   purple: '#7c2ae8',
-  showRecentlyViewed: true
+  showRecentlyViewed: true,
+  faviconUrl: 'assets/favicon.png'
 };
 
 const DEFAULT_EVENTS = [
   {
-    id: 'evt-bieber',
-    artist: 'Justin Bieber',
-    dateTime: 'SAT NOV 22, 2024 – 9:00 PM',
-    doors: '7:30 PM',
-    venue: 'Crypto.com Arena',
-    city: 'Los Angeles CA',
-    address: '1111 S Figueroa St, Los Angeles, CA 90015',
-    gate: 'Gate A',
-    thumb: 'assets/bieber_featured.jpg',
+    id: 'evt-u2',
+    artist: 'U2: THE GREATEST SHOW ON EARTH WORLD TOUR',
+    dateTime: 'Mon, Jul 05, 2027 • 7:30 PM',
+    doors: '6:00 PM',
+    venue: 'San Siro Stadium',
+    city: 'Milano',
+    address: 'Piazzale Angelo Moratti, 20151 Milano MI, Italy',
+    gate: 'Gate 4 Entrance',
+    thumb: 'assets/u2_banner.jpg',
     featured: true,
     seats: [
-      { id: 'jb-1', sec: '101', row: 'A', seat: '12', tier: 'Regular' },
-      { id: 'jb-2', sec: '101', row: 'A', seat: '13', tier: 'Regular' }
+      { id: 'u2-1', sec: 'GA', row: 'GA1', seat: '1', tier: 'General Admission' },
+      { id: 'u2-2', sec: 'GA', row: 'GA2', seat: '2', tier: 'General Admission' },
+      { id: 'u2-3', sec: 'GA', row: 'GA3', seat: '3', tier: 'General Admission' },
+      { id: 'u2-4', sec: 'GA', row: 'GA4', seat: '4', tier: 'General Admission' }
     ]
   },
   {
-    id: 'evt-jorja',
-    artist: 'Jorja Smith - Parking',
-    dateTime: 'THU Mar 4, 2022 - 8:00 PM',
-    doors: '7:00 PM',
-    venue: 'Crypto.com Arena',
-    city: 'Los Angeles CA',
-    address: '2700 N Vermont Ave, Los Angeles, CA 90027',
-    gate: 'Gate B',
-    thumb: 'assets/concert_1.jpg',
+    id: 'evt-skz',
+    artist: 'STRAY KIDS WORLD TOUR [RUN IT ARNHEM]',
+    dateTime: 'Tue, Jul 27, 2027 • 7:30 PM',
+    doors: '6:00 PM',
+    venue: 'GelreDome',
+    city: 'Arnhem',
+    address: 'Batavierenweg 25, 6841 HN Arnhem, Netherlands',
+    gate: 'Main Entrance North',
+    thumb: 'assets/straykids_banner.jpg',
     featured: false,
     seats: [
-      { id: 'js-1', sec: '111', row: '4', seat: '13', tier: 'Standard' },
-      { id: 'js-2', sec: '112', row: 'S', seat: '387', tier: 'Standard' },
-      { id: 'js-3', sec: '112', row: 'S', seat: '388', tier: 'Standard' },
-      { id: 'js-4', sec: '112', row: 'W', seat: '390', tier: 'Standard' }
-    ]
-  },
-  {
-    id: 'evt-lights',
-    artist: 'Lights',
-    dateTime: 'THU May 5, 2022 - 8:00 pm',
-    doors: '6:30 PM',
-    venue: 'The Wiltern',
-    city: 'Los Angeles CA',
-    address: '3790 Wilshire Blvd, Los Angeles, CA 90010',
-    gate: 'Gate B',
-    thumb: 'assets/concert_2.jpg',
-    featured: false,
-    seats: [
-      { id: 'lg-1', sec: 'Orchestra Left', row: 'P', seat: '101', tier: 'Regular' },
-      { id: 'lg-2', sec: 'Orchestra Left', row: 'P', seat: '102', tier: 'Regular' },
-      { id: 'lg-3', sec: 'Orchestra Left', row: 'P', seat: '103', tier: 'Regular' },
-      { id: 'lg-4', sec: 'Orchestra Left', row: 'P', seat: '104', tier: 'Regular' }
-    ]
-  },
-  {
-    id: 'evt-wallows',
-    artist: 'Wallows',
-    dateTime: 'FRI Jan 4, 2023 - 8:00 pm',
-    doors: '7:00 PM',
-    venue: 'The Greek Theatre',
-    city: 'Los Angeles CA',
-    address: '2700 N Vermont Ave, Los Angeles, CA 90027',
-    gate: 'Gate C',
-    thumb: 'assets/concert_1.jpg',
-    featured: false,
-    seats: [
-      { id: 'wl-1', sec: '101', row: 'AA', seat: '124', tier: 'Regular' },
-      { id: 'wl-2', sec: '101', row: 'AA', seat: '125', tier: 'Regular' }
+      { id: 'skz-1', sec: 'SEC 102', row: 'F', seat: '14', tier: 'Reserved Seating' },
+      { id: 'skz-2', sec: 'SEC 102', row: 'F', seat: '15', tier: 'Reserved Seating' }
     ]
   }
 ];
@@ -425,10 +392,34 @@ function applyProfileToUI() {
   document.getElementById('themeBlue').value = theme.blue;
   document.getElementById('themePurple').value = theme.purple;
   document.getElementById('settingShowRecent').checked = theme.showRecentlyViewed !== false;
+  const favInput = document.getElementById('settingFaviconUrl');
+  if (favInput) favInput.value = theme.faviconUrl || 'assets/favicon.png';
+  applyFavicon(theme.faviconUrl || 'assets/favicon.png');
 
   const masked = (userProfile.phone || '+44 XXXXX XXX616').replace(/^\+\d+\s*/, '');
   document.getElementById('verifyMaskedPhone').textContent = masked;
   document.getElementById('verifyPhoneInput').value = masked;
+}
+
+function applyFavicon(url) {
+  const href = url || 'assets/favicon.png';
+  const icon = document.getElementById('siteFavicon');
+  const apple = document.getElementById('appleTouchIcon');
+  if (icon) icon.href = href;
+  if (apple) apple.href = href;
+}
+
+function handleFaviconUpload(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const dataUrl = reader.result;
+    document.getElementById('settingFaviconUrl').value = dataUrl;
+    applyFavicon(dataUrl);
+    showToast('Favicon loaded! Tap Save & Apply Personalization.');
+  };
+  reader.readAsDataURL(file);
 }
 
 async function saveProfileSettings() {
@@ -443,7 +434,8 @@ async function saveProfileSettings() {
     bgSurface: document.getElementById('themeBgSurface').value,
     blue: document.getElementById('themeBlue').value,
     purple: document.getElementById('themePurple').value,
-    showRecentlyViewed: document.getElementById('settingShowRecent').checked
+    showRecentlyViewed: document.getElementById('settingShowRecent').checked,
+    faviconUrl: document.getElementById('settingFaviconUrl')?.value.trim() || 'assets/favicon.png'
   };
 
   userProfile = { displayName, greetingText, avatarInitials, city, phone, theme };

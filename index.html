@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>AXS</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png" id="siteFavicon" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" id="appleTouchIcon" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -608,6 +610,10 @@
               </label>
             </div>
 
+            <label class="field-block-label">Favicon URL (or upload image)</label>
+            <input type="text" id="settingFaviconUrl" class="dark-input" placeholder="assets/favicon.png or https://..." />
+            <input type="file" id="settingFaviconFile" class="dark-input" accept="image/*" onchange="handleFaviconUpload(this)" />
+
             <button class="pill-blue-btn" type="button" onclick="saveProfileSettings()">Save &amp; Apply Personalization</button>
           </div>
 
@@ -664,11 +670,12 @@
 
               <label class="field-block-label">Event Image URL or Preset</label>
               <select id="formThumbPreset" class="dark-input" onchange="document.getElementById('formThumb').value = this.value">
+                <option value="assets/u2_banner.jpg">U2 Tour Banner</option>
+                <option value="assets/straykids_banner.jpg">Stray Kids Banner</option>
                 <option value="assets/bieber_featured.jpg">Featured Concert (Blue/Purple)</option>
                 <option value="assets/concert_1.jpg">Live Arena Stage</option>
-                <option value="assets/concert_2.jpg">Tour Spotlight</option>
               </select>
-              <input type="text" id="formThumb" class="dark-input" value="assets/concert_1.jpg" placeholder="assets/concert_1.jpg or https://..." />
+              <input type="text" id="formThumb" class="dark-input" value="assets/u2_banner.jpg" placeholder="assets/u2_banner.jpg or https://..." />
 
               <label class="checkbox-inline">
                 <input type="checkbox" id="formFeatured" />
