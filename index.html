@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>AXS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <!-- Simulated iOS Top Push Notification for Random 6-Digit Verification Code -->
+  <div id="smsPushBanner" class="sms-push-banner hidden" onclick="autoFillVerificationCode()" role="alert">
+    <div class="sms-push-icon">axs</div>
+    <div class="sms-push-body">
+      <div class="sms-push-top">
+        <span class="sms-push-sender">Messages &bull; AXS</span>
+        <span class="sms-push-time">now</span>
+      </div>
+      <div class="sms-push-text" id="smsPushText">Your AXS verification code is 000000. Tap to fill.</div>
+    </div>
+  </div>
+
+  <!-- Mobile-First App Shell (430px centered on desktop, full-bleed on mobile) -->
+  <div class="phone-shell">
+    <main class="screen-viewport">
+
+      <!-- ==================== VIEW 1: DISCOVER (Pixel-Matched Home Screen) ==================== -->
+      <section id="view-discover" class="view active" aria-label="Discover">
+        <div class="discover-top">
+          <div class="greeting-row">
+            <h1 class="greeting-title" id="greetingTitle">Good Afternoon, Alexandria!</h1>
+            <button class="avatar-circle" id="avatarBadge" onclick="navigateTo('settings')" title="Settings &amp; Events" aria-label="Settings">AW</button>
+          </div>
+
+          <div class="search-pill">
+            <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="11" cy="11" r="7" />
+              <path d="M20 20l-3.5-3.5" stroke-linecap="round" />
+            </svg>
+            <input
+              id="eventSearchInput"
+              type="search"
+              placeholder="Search by Events, Performers, or Venues"
+              aria-label="Search by Events, Performers, or Venues"
+              oninput="filterEvents(this.value)"
+            />
+            <button id="clearSearchBtn" class="clear-x hidden" onclick="clearSearch()" aria-label="Clear">&times;</button>
+          </div>
+        </div>
+
+        <!-- Featured Event Carousel (Justin Bieber card + peek of next card) -->
+        <div class="featured-carousel" id="featuredCarousel">
+          <article class="featured-hero-card" id="featuredCard" onclick="openFeaturedEvent()">
+            <div class="featured-img-wrap">
+              <img src="assets/bieber_featured.jpg" alt="Featured Event" class="featured-img" id="featuredImg" />
+              <div class="featured-img-overlay"></div>
+              <div class="featured-card-body">
+                <p class="featured-date" id="featuredDateTime">SAT NOV 22, 2024 – 9:00 PM</p>
+                <h2 class="featured-artist" id="featuredArtist">Justin Bieber</h2>
+                <p class="featured-venue" id="featuredVenue">Crypto.com Arena, Los Angeles CA</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="featured-peek-card" onclick="openNextFeatured()">
+            <div class="featured-img-wrap">
+              <img src="assets/concert_1.jpg" alt="Upcoming Event" class="featured-img" />
+              <div class="featured-img-overlay"></div>
+              <div class="featured-card-body">
+                <p class="featured-date">THU MAR 4 – 8:00 PM</p>
+                <h2 class="featured-artist">Jorja Smith</h2>
+                <p class="featured-venue">Crypto.com Arena, Los Angeles CA</p>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Recently Viewed Section -->
+        <div class="recently-section" id="recentlyViewedSection">
+          <h2 class="section-heading">Recently Viewed</h2>
+          <div class="recently-rail" id="eventsGrid"></div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 1B: YOUR EVENTS HUB (Pixel-Matched Ticket Place) ==================== -->
+      <section id="view-events" class="view" aria-label="Your Events">
+        <header class="events-hub-header">
+          <h1>Your Events</h1>
+        </header>
+
+        <div class="underline-tabs three-tabs">
+          <button class="u-tab active" data-evtab="upcoming" onclick="switchEventsHubTab('upcoming', this)">Upcoming</button>
+          <button class="u-tab" data-evtab="transferred" onclick="switchEventsHubTab('transferred', this)">Transferred</button>
+          <button class="u-tab" data-evtab="past" onclick="switchEventsHubTab('past', this)">Past</button>
+        </div>
+
+        <!-- Hero Ticket Card (Upcoming Tab) -->
+        <div id="hubHeroCard" class="hub-hero-card"></div>
+
+        <div class="hub-subline">
+          <span>Don't See Your Tickets?</span>
+          <button class="inline-blue-link" onclick="showToast('Check the email used at checkout or add an event in Settings.')">Learn More</button>
+        </div>
+
+        <div id="eventsHubList" class="events-hub-list"></div>
+      </section>
+
+      <!-- ==================== VIEW 2: MY TICKETS / SCAN FOR ENTRY (Video + Screenshots 3 & 4) ==================== -->
+      <section id="view-tickets" class="view" aria-label="My Tickets">
+        <header class="app-bar">
+          <button class="bar-btn" onclick="navigateTo('events')" aria-label="Back to Your Events">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+              <path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+          <div class="bar-title-wrap">
+            <h2 id="activeTicketArtist">Jorja Smith</h2>
+            <p id="activeTicketMeta">THU Mar 4, 2022 – 8:00 pm | Crypto.com...</p>
+          </div>
+          <button class="bar-btn info-circle-btn" onclick="switchTicketTab('info')" aria-label="Event Info">i</button>
+        </header>
+
+        <!-- Sub-tabs: Tickets (N) | Event Info -->
+        <div class="underline-tabs">
+          <button class="u-tab active" id="tabBtnTickets" onclick="switchTicketTab('tickets')">Tickets (4)</button>
+          <button class="u-tab" id="tabBtnInfo" onclick="switchTicketTab('info')">Event Info</button>
+        </div>
+
+        <!-- Tab 1: Scan for Entry -->
+        <div id="ticketPanelScan" class="ticket-panel active">
+          <div class="pass-switcher" id="ticketPassPills"></div>
+
+          <div class="scan-card">
+            <div class="scan-card-top">
+              <span class="scan-title">Scan for Entry</span>
+              <button class="refresh-btn" onclick="refreshQrCode(true)" aria-label="Refresh QR Code">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                  <path d="M21 12a9 9 0 1 1-2.64-6.36" stroke-linecap="round" />
+                  <path d="M21 3v6h-6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+            </div>
+
+            <div class="qr-box">
+              <canvas id="qrCanvas" width="196" height="196" aria-label="AXS Mobile ID QR Code"></canvas>
+              <div class="qr-logo-dot">axs</div>
+            </div>
+
+            <div class="mobile-id-title">axs Mobile ID</div>
+            <p class="mobile-id-sub">
+              Screenshots won't work.<br />
+              Your code refreshes every <span id="qrCountdown">60</span> seconds.
+            </p>
+
+            <div class="scan-btn-row">
+              <button class="pill-blue-btn" onclick="startTransferFromTicket()">Transfer</button>
+              <button class="pill-blue-btn" onclick="startSellFromTicket()">Sell</button>
+            </div>
+
+            <div class="purple-gate-bar" id="ticketGateBanner">Entry: Gate B</div>
+
+            <div class="ticket-seat-grid">
+              <div class="t-seat-col">
+                <span class="t-seat-top">Standard</span>
+                <span class="t-seat-lbl">SEC</span>
+                <span class="t-seat-val" id="ticketSecVal">111</span>
+              </div>
+              <div class="t-seat-col">
+                <span class="t-seat-top">&nbsp;</span>
+                <span class="t-seat-lbl">ROW</span>
+                <span class="t-seat-val" id="ticketRowVal">4</span>
+              </div>
+              <div class="t-seat-col">
+                <span class="t-seat-top">Admissions</span>
+                <span class="t-seat-lbl">SEAT</span>
+                <span class="t-seat-val" id="ticketSeatVal">13</span>
+              </div>
+            </div>
+
+            <p class="barcode-note">Barcode will load after your ticket is scanned</p>
+          </div>
+        </div>
+
+        <!-- Tab 2: Event Info (Screenshot 4) -->
+        <div id="ticketPanelInfo" class="ticket-panel">
+          <div class="event-info-body">
+            <h3 class="info-heading">Event Details</h3>
+            <div class="doors-line">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 7v5l3 2" stroke-linecap="round" />
+              </svg>
+              <span id="infoDoorsTime">Doors Open @ 7:00 PM</span>
+            </div>
+            <p class="info-copy" id="eventDescText">
+              Experience live concert production with immersive lighting and special guest performances. AXS Mobile ID entry is required at all gates.
+              <button class="inline-blue-link" onclick="toggleEventDesc()">See More</button>
+            </p>
+
+            <div class="info-divider"></div>
+
+            <h3 class="info-heading">Venue Details</h3>
+            <div class="venue-header-row">
+              <span id="infoVenueName">Greek Theatre</span>
+              <span class="chev-r">&rsaquo;</span>
+            </div>
+
+            <div class="venue-map-wrap">
+              <img src="assets/venue_map.png" alt="Venue Map" class="venue-map-img" />
+              <div class="venue-map-pin">
+                <span class="pin-circle"></span>
+                <span class="pin-text" id="mapPinLabel">Greek Theatre</span>
+              </div>
+            </div>
+
+            <div class="venue-meta-row">
+              <span class="v-meta-lbl">Directions</span>
+              <span class="v-meta-val" id="infoVenueAddress">2700 N Vermont Ave, Los Angeles, CA 90027</span>
+            </div>
+            <div class="venue-meta-row">
+              <span class="v-meta-lbl">Call</span>
+              <span class="v-meta-val">(844) 524-7335</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 3: SELL / REVIEW YOUR LISTING (Screenshot 2) ==================== -->
+      <section id="view-sell" class="view" aria-label="Sell Tickets">
+        <header class="app-bar">
+          <button class="bar-btn" onclick="navigateTo('tickets')" aria-label="Back">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+              <path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+          <div class="circle-stepper">
+            <span class="c-step done">1</span>
+            <span class="c-line done"></span>
+            <span class="c-step done">2</span>
+            <span class="c-line done"></span>
+            <span class="c-step active">3</span>
+          </div>
+          <span class="bar-spacer"></span>
+        </header>
+
+        <div class="event-strip">
+          <img src="assets/concert_1.jpg" alt="" class="strip-thumb" />
+          <div class="strip-info">
+            <strong id="sellBannerArtist">Wallows</strong>
+            <p id="sellBannerMeta">FRI Mar 5 – 8:00 pm | Crypto.com Arena</p>
+          </div>
+        </div>
+
+        <div class="flow-pad">
+          <h2 class="flow-title">Review Your Listing</h2>
+
+          <div class="flow-section-head">
+            <h3>Tickets To Be Listed</h3>
+            <button class="blue-text-btn" onclick="navigateTo('tickets')">Edit</button>
+          </div>
+
+          <div class="navy-table-card">
+            <div class="n-table-head">
+              <span>Sec</span>
+              <span>Row</span>
+              <span>Seat</span>
+            </div>
+            <div class="n-table-row">
+              <span>101</span>
+              <span>AA</span>
+              <span>124</span>
+            </div>
+            <div class="n-table-row">
+              <span>101</span>
+              <span>AA</span>
+              <span>125</span>
+            </div>
+          </div>
+
+          <div class="flow-section-head">
+            <h3>Listing Options</h3>
+            <button class="blue-text-btn" onclick="focusListingNotes()">Edit</button>
+          </div>
+
+          <div class="navy-options-list">
+            <div class="n-opt-row">
+              <div>
+                <strong>Ticket Splitting</strong>
+                <p id="splitValueText">Sell any number of tickets</p>
+              </div>
+              <select class="mini-dark-select" aria-label="Ticket Splitting" onchange="document.getElementById('splitValueText').textContent = this.value">
+                <option value="Sell any number of tickets">Any</option>
+                <option value="Sell together only">Together</option>
+                <option value="Avoid leaving 1 ticket">No singles</option>
+              </select>
+            </div>
+            <div class="n-opt-row">
+              <div>
+                <strong>Listing Expiration</strong>
+                <p>Friday August 5, 7:00pm</p>
+              </div>
+            </div>
+            <div class="n-opt-row">
+              <div>
+                <strong>Credit Card</strong>
+                <p>Visa &bull;&bull;&bull;&bull; 4444</p>
+              </div>
+            </div>
+            <div class="n-opt-row col">
+              <strong>Listing Notes</strong>
+              <textarea id="listingNotesInput" class="dark-textarea" rows="2">Great view of the stage! Easy aisle access.</textarea>
+            </div>
+          </div>
+
+          <button class="pill-blue-full" onclick="confirmListing()">Confirm Listing</button>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 4: TRANSFER FLOW (Set 2 Screenshots in Dark Navy Theme) ==================== -->
+      <section id="view-transfer" class="view" aria-label="Transfer Tickets">
+        <header class="app-bar">
+          <button class="bar-btn" id="transferBackBtn" onclick="handleTransferBack()" aria-label="Back or Close">
+            <span id="transferBackIcon">&times;</span>
+          </button>
+          <div class="circle-stepper" id="transferStepperBar"></div>
+          <span class="bar-spacer"></span>
+        </header>
+
+        <!-- STEP 1: Select Seats to Transfer -->
+        <div id="transferStep1" class="transfer-step active">
+          <div class="flow-pad">
+            <div class="title-with-select">
+              <h2 class="flow-title">Select Seats to Transfer</h2>
+              <select id="transferEventSelect" class="mini-dark-select" aria-label="Event" onchange="changeTransferEvent(this.value)"></select>
+            </div>
+
+            <div class="blue-outlined-card">
+              <div class="card-thumb-row">
+                <img src="assets/concert_2.jpg" alt="" class="card-square-thumb" />
+                <div class="card-event-meta">
+                  <strong id="step1EventTitle">Jorja Smith</strong>
+                  <span id="step1EventDate">WED, 31 Dec 2025 - 18:30 GMT</span>
+                </div>
+              </div>
+
+              <div class="seat-check-table">
+                <div class="seat-check-head">
+                  <span></span>
+                  <span>Sec</span>
+                  <span>Row</span>
+                  <span>Seat</span>
+                </div>
+                <div id="transferSeatsList"></div>
+              </div>
+            </div>
+
+            <div class="sticky-bottom-cta">
+              <button id="btnStep1Continue" class="pill-blue-full" onclick="goToTransferStep(2)">Continue</button>
+              <p class="helper-caption">Enter the details of the person you wish to transfer your tickets to on the next step.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 2: Add Recipient -->
+        <div id="transferStep2" class="transfer-step">
+          <div class="event-strip">
+            <img src="assets/concert_2.jpg" alt="" class="strip-thumb" />
+            <div class="strip-info">
+              <strong id="step2EventDate">WED, 31 Dec 2025 - 18:30 GMT</strong>
+              <p id="step2EventArtist">Jorja Smith</p>
+            </div>
+            <div class="ticket-badge-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 9V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z" />
+              </svg>
+              <span id="transferSelectedCount">1</span>
+            </div>
+          </div>
+
+          <div class="flow-pad">
+            <h2 class="flow-title">Add Recipient</h2>
+
+            <label class="field-block-label">Recent Recipients</label>
+            <select id="recentRecipientsSelect" class="pill-select-dark" onchange="applyRecentRecipient(this.value)">
+              <option value="">Select</option>
+              <option value="Jordan Taylor|jordan.taylor@example.com">Jordan Taylor</option>
+              <option value="Mary Flores|mary.flores@example.com">Mary Flores</option>
+              <option value="Marcus Vance|marcus.vance@example.com">Marcus Vance</option>
+            </select>
+
+            <div class="flow-section-head" style="margin-top:16px;">
+              <h3>Recipient</h3>
+              <button class="blue-text-btn" type="button" onclick="fillFromContacts()">Add from Contacts</button>
+            </div>
+
+            <div class="inline-form-rows">
+              <div class="inline-row">
+                <label for="recFirstName">First Name</label>
+                <input type="text" id="recFirstName" placeholder="Required" oninput="validateStep2()" />
+              </div>
+              <div class="inline-row">
+                <label for="recLastName">Last Name</label>
+                <input type="text" id="recLastName" placeholder="Required" oninput="validateStep2()" />
+              </div>
+              <div class="inline-row">
+                <label for="recEmail">Email</label>
+                <input type="email" id="recEmail" placeholder="Required" oninput="validateStep2()" />
+              </div>
+              <div class="inline-row">
+                <label for="recConfirmEmail">Confirm Email</label>
+                <input type="email" id="recConfirmEmail" placeholder="Required" oninput="validateStep2()" />
+              </div>
+            </div>
+            <p id="emailMismatchHint" class="error-msg hidden">Email addresses do not match.</p>
+
+            <label class="field-block-label" style="margin-top:14px;">Message to Recipient</label>
+            <textarea id="recMessage" class="dark-textarea" rows="2" placeholder="Optional message..."></textarea>
+
+            <div class="sticky-bottom-cta">
+              <button id="btnStep2Continue" class="pill-blue-full" onclick="goToTransferStep(3)">Continue</button>
+              <p class="helper-caption">Review the details and confirm the transfer on the next step.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 3: Review Your Transfer -->
+        <div id="transferStep3" class="transfer-step">
+          <div class="event-strip">
+            <img src="assets/concert_2.jpg" alt="" class="strip-thumb" />
+            <div class="strip-info">
+              <strong id="step3EventDate">WED, 31 Dec 2025 - 18:30 GMT</strong>
+              <p id="step3EventArtist">Jorja Smith</p>
+            </div>
+            <div class="ticket-badge-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 9V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z" />
+              </svg>
+              <span id="transferSelectedCountReview">1</span>
+            </div>
+          </div>
+
+          <div class="flow-pad">
+            <h2 class="flow-title">Review Your Transfer</h2>
+
+            <div class="flow-section-head">
+              <h3>Tickets To Be Transferred</h3>
+              <button class="blue-text-btn" onclick="goToTransferStep(1)">Edit</button>
+            </div>
+
+            <div class="navy-table-card" id="reviewTransferSeatsTable"></div>
+
+            <div class="flow-section-head">
+              <h3>Transfer Options</h3>
+              <button class="blue-text-btn" onclick="goToTransferStep(2)">Edit</button>
+            </div>
+
+            <div class="navy-options-list">
+              <div class="n-opt-row col">
+                <strong>Recipient</strong>
+                <p id="reviewRecipientName">—</p>
+                <p id="reviewRecipientEmail" style="color:var(--text-muted)">—</p>
+              </div>
+              <div class="n-opt-row col" id="reviewMessageWrap">
+                <strong>Message</strong>
+                <p id="reviewRecipientMessage">—</p>
+              </div>
+              <div class="n-opt-row col">
+                <strong>Transfer Fee</strong>
+                <p style="color:#4ade80;font-weight:600;">Free</p>
+              </div>
+            </div>
+
+            <div class="sticky-bottom-cta">
+              <button class="pill-blue-full" onclick="openVerifyModal()">Confirm Transfer</button>
+              <p class="helper-caption">To complete the transfer you'll have to verify your account.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 5: Success! -->
+        <div id="transferStepSuccess" class="transfer-step">
+          <div class="flow-pad success-view">
+            <div class="parachute-art" aria-hidden="true">
+              <svg viewBox="0 0 180 180" fill="none">
+                <path d="M36 66C36 33 60 16 90 16C120 16 144 33 144 66C127 56 109 56 90 66C71 56 53 56 36 66Z" fill="url(#pGrad)" />
+                <path d="M62 21C67 37 70 51 71 61" stroke="#9ec5ff" stroke-width="1.5" opacity="0.65" />
+                <path d="M118 21C113 37 110 51 109 61" stroke="#9ec5ff" stroke-width="1.5" opacity="0.65" />
+                <line x1="42" y1="64" x2="82" y2="104" stroke="#5da8ff" stroke-width="1.6" />
+                <line x1="138" y1="64" x2="98" y2="104" stroke="#5da8ff" stroke-width="1.6" />
+                <circle cx="90" cy="83" r="9" fill="#d9e6ff" />
+                <path d="M78 103L90 94L102 103L96 132L84 132Z" fill="#0066cc" />
+                <path d="M84 101L64 83" stroke="#3b82f6" stroke-width="6" stroke-linecap="round" />
+                <path d="M96 101L116 83" stroke="#3b82f6" stroke-width="6" stroke-linecap="round" />
+                <path d="M85 130L72 152" stroke="#1d4ed8" stroke-width="6" stroke-linecap="round" />
+                <path d="M95 130L108 152" stroke="#1d4ed8" stroke-width="6" stroke-linecap="round" />
+                <circle cx="32" cy="96" r="3" fill="#22c55e" />
+                <circle cx="148" cy="88" r="3.5" fill="#7c2ae8" />
+                <circle cx="136" cy="134" r="2.5" fill="#5da8ff" />
+                <defs>
+                  <linearGradient id="pGrad" x1="36" y1="16" x2="144" y2="66" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#0066cc" />
+                    <stop offset="1" stop-color="#7c2ae8" />
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+
+            <h2 class="success-h">Success!</h2>
+            <p class="success-sub">Your tickets have been transferred.</p>
+            <p class="success-body">
+              This typically takes a few minutes, but can take up to an hour. The recipient will receive an email and notification when the process is complete.
+            </p>
+
+            <button class="pill-blue-full" onclick="finishTransferFlow()">Done</button>
+            <button class="blue-text-btn view-trf-link" onclick="toggleTransferReceipt()">View Transfer</button>
+            <div id="transferReceiptBox" class="navy-options-list receipt-card hidden"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 5: SETTINGS & EVENT MANAGER ==================== -->
+      <section id="view-settings" class="view" aria-label="Settings">
+        <header class="app-bar">
+          <button class="bar-btn" onclick="navigateTo('discover')" aria-label="Back">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+              <path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+          <div class="bar-title-wrap">
+            <h2>Settings</h2>
+            <p>Account, Interface &amp; Tickets</p>
+          </div>
+          <span class="bar-spacer"></span>
+        </header>
+
+        <div class="flow-pad">
+          <!-- Account Session Card -->
+          <div class="navy-options-list" id="accountStatusCard">
+            <div class="flow-section-head" style="margin:0;">
+              <h3 class="settings-subhead">Account</h3>
+              <span id="authStatusBadge" class="auth-badge">Guest Mode</span>
+            </div>
+            <p id="authUserEmail" style="font-size:12.5px;color:var(--text-muted);">Sign in or create an account to sync your personalized interface and tickets across devices.</p>
+            <div class="two-col-inputs">
+              <button class="pill-blue-btn" type="button" id="openAuthBtn" onclick="openAuthModal()">Sign In / Sign Up</button>
+              <button class="mini-btn del hidden" type="button" id="signOutBtn" onclick="signOutAccount()">Sign Out</button>
+            </div>
+          </div>
+
+          <!-- Profile & Interface Personalization -->
+          <div class="navy-options-list">
+            <div class="flow-section-head" style="margin:0;">
+              <h3 class="settings-subhead">Personalize Interface</h3>
+              <button class="blue-text-btn" type="button" onclick="resetDefaultTheme()">Reset Theme</button>
+            </div>
+
+            <div class="two-col-inputs">
+              <div>
+                <label class="field-block-label">Greeting Text</label>
+                <input type="text" id="settingGreeting" class="dark-input" value="Good Afternoon" />
+              </div>
+              <div>
+                <label class="field-block-label">Display Name</label>
+                <input type="text" id="settingDisplayName" class="dark-input" value="Alexandria" />
+              </div>
+            </div>
+
+            <div class="two-col-inputs">
+              <div>
+                <label class="field-block-label">Avatar Initials</label>
+                <input type="text" id="settingInitials" class="dark-input" maxlength="3" value="AW" />
+              </div>
+              <div>
+                <label class="field-block-label">City</label>
+                <input type="text" id="settingCity" class="dark-input" value="Los Angeles" />
+              </div>
+            </div>
+
+            <label class="field-block-label">Verification Phone</label>
+            <input type="text" id="settingPhone" class="dark-input" value="+44 XXXXX XXX616" />
+
+            <div class="three-col-inputs">
+              <div>
+                <label class="field-block-label">App BG</label>
+                <input type="color" id="themeBgApp" class="color-input" value="#06102d" />
+              </div>
+              <div>
+                <label class="field-block-label">Card BG</label>
+                <input type="color" id="themeBgSurface" class="color-input" value="#0b1942" />
+              </div>
+              <div>
+                <label class="field-block-label">Accent</label>
+                <input type="color" id="themeBlue" class="color-input" value="#0066cc" />
+              </div>
+            </div>
+
+            <div class="two-col-inputs">
+              <div>
+                <label class="field-block-label">Gate Color</label>
+                <input type="color" id="themePurple" class="color-input" value="#7c2ae8" />
+              </div>
+              <label class="checkbox-inline">
+                <input type="checkbox" id="settingShowRecent" checked />
+                <span>Show Recently Viewed</span>
+              </label>
+            </div>
+
+            <button class="pill-blue-btn" type="button" onclick="saveProfileSettings()">Save &amp; Apply Personalization</button>
+          </div>
+
+          <!-- Add / Edit Tickets & Events -->
+          <div class="navy-options-list">
+            <div class="flow-section-head" style="margin:0;">
+              <h3 class="settings-subhead" id="eventFormHeading">Add / Edit Tickets</h3>
+              <button id="cancelEditEventBtn" class="blue-text-btn hidden" type="button" onclick="resetEventForm()">Cancel</button>
+            </div>
+            <form id="eventManagerForm" class="settings-form" onsubmit="saveEventFromSettings(event)">
+              <input type="hidden" id="editEventId" value="" />
+              <label class="field-block-label">Artist / Event Name</label>
+              <input type="text" id="formArtist" class="dark-input" placeholder="e.g. Billie Eilish" required />
+
+              <label class="field-block-label">Date &amp; Time</label>
+              <input type="text" id="formDateTime" class="dark-input" placeholder="SAT DEC 19, 2026 – 8:00 PM" required />
+
+              <div class="two-col-inputs">
+                <div>
+                  <label class="field-block-label">Venue</label>
+                  <input type="text" id="formVenue" class="dark-input" placeholder="Crypto.com Arena" required />
+                </div>
+                <div>
+                  <label class="field-block-label">City</label>
+                  <input type="text" id="formCity" class="dark-input" placeholder="Los Angeles CA" required />
+                </div>
+              </div>
+
+              <div class="three-col-inputs">
+                <div>
+                  <label class="field-block-label">Sec</label>
+                  <input type="text" id="formSec" class="dark-input" placeholder="111" required />
+                </div>
+                <div>
+                  <label class="field-block-label">Row</label>
+                  <input type="text" id="formRow" class="dark-input" placeholder="D" required />
+                </div>
+                <div>
+                  <label class="field-block-label">Seats</label>
+                  <input type="text" id="formSeats" class="dark-input" placeholder="328, 329" required />
+                </div>
+              </div>
+
+              <div class="two-col-inputs">
+                <div>
+                  <label class="field-block-label">Entry Gate</label>
+                  <input type="text" id="formGate" class="dark-input" placeholder="Gate B" />
+                </div>
+                <div>
+                  <label class="field-block-label">Doors Open</label>
+                  <input type="text" id="formDoors" class="dark-input" placeholder="7:00 PM" />
+                </div>
+              </div>
+
+              <label class="field-block-label">Event Image URL or Preset</label>
+              <select id="formThumbPreset" class="dark-input" onchange="document.getElementById('formThumb').value = this.value">
+                <option value="assets/bieber_featured.jpg">Featured Concert (Blue/Purple)</option>
+                <option value="assets/concert_1.jpg">Live Arena Stage</option>
+                <option value="assets/concert_2.jpg">Tour Spotlight</option>
+              </select>
+              <input type="text" id="formThumb" class="dark-input" value="assets/concert_1.jpg" placeholder="assets/concert_1.jpg or https://..." />
+
+              <label class="checkbox-inline">
+                <input type="checkbox" id="formFeatured" />
+                <span>Set as Featured Home Event</span>
+              </label>
+
+              <button class="pill-blue-full" type="submit" id="saveEventSubmitBtn">Add Ticket / Event</button>
+            </form>
+          </div>
+
+          <div class="navy-options-list">
+            <div class="flow-section-head" style="margin:0 0 8px;">
+              <h3 class="settings-subhead">Your Tickets &amp; Events</h3>
+              <span id="manageEventsCount" style="font-size:12px;color:var(--text-muted);">4 events</span>
+            </div>
+            <div id="manageEventsList" class="manage-list"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom App Navigation Bar (Exact 3 Icons from Video & Screenshots) -->
+    <nav class="bottom-tab-bar" aria-label="Bottom Navigation">
+      <button class="b-tab active" data-view="discover" onclick="navigateTo('discover')" aria-label="Discover">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <circle cx="11" cy="11" r="7" />
+          <path d="M20 20l-3.5-3.5" stroke-linecap="round" />
+        </svg>
+      </button>
+      <button class="b-tab" data-view="events" onclick="navigateTo('events')" aria-label="Your Events">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 9V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z" />
+        </svg>
+      </button>
+      <button class="b-tab" data-view="sell" onclick="navigateTo('sell')" aria-label="Sell">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" />
+          <circle cx="7" cy="7" r="1.5" fill="currentColor" />
+        </svg>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Verify Your Account Bottom Sheet Modal (Dark Navy Theme) -->
+  <div id="verifyModal" class="sheet-backdrop hidden" onclick="closeVerifyModal(event)">
+    <div class="verify-modal-sheet" onclick="event.stopPropagation()">
+      <div class="verify-top">
+        <button class="bar-btn" onclick="closeVerifyModal()" aria-label="Close">&times;</button>
+        <span class="bar-spacer"></span>
+      </div>
+
+      <h2 class="verify-heading">Verify Your Account</h2>
+      <p class="verify-copy">
+        Help us keep your account secure. We'll send a verification code to <strong id="verifyMaskedPhone">XXXXX XXX616</strong> or <button class="inline-blue-link" type="button" onclick="triggerVerificationCode('voice')">switch to a voice call.</button>
+      </p>
+
+      <div class="verify-phone-box">
+        <div class="uk-flag-box">🇬🇧 +44</div>
+        <input type="text" id="verifyPhoneInput" value="XXXXX XXX616" readonly aria-label="Phone number" />
+      </div>
+
+      <div id="verifySendStage">
+        <button class="pill-blue-full" onclick="triggerVerificationCode('sms')">Send Code Via Text</button>
+      </div>
+
+      <div id="verifyCodeStage" class="hidden">
+        <p class="waiting-code-msg" id="codeWaitingStatus">Sending verification code...</p>
+        <input type="text" id="verificationCodeInput" class="otp-dark-input" maxlength="6" inputmode="numeric" placeholder="000000" />
+        <p id="verifyErrorText" class="error-msg hidden">Incorrect code. Check the pop-up notification.</p>
+        <button class="pill-blue-full" onclick="submitVerificationCode()">Verify &amp; Complete Transfer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Account Sign In / Create Account Modal (Supabase Auth) -->
+  <div id="authModal" class="sheet-backdrop hidden" onclick="closeAuthModal(event)">
+    <div class="verify-modal-sheet" onclick="event.stopPropagation()">
+      <div class="verify-top">
+        <button class="bar-btn" onclick="closeAuthModal()" aria-label="Close">&times;</button>
+        <span class="bar-spacer"></span>
+      </div>
+
+      <h2 class="verify-heading" id="authModalTitle">Sign In to AXS</h2>
+      <p class="verify-copy">Create an account or sign in to load your personalized tickets, interface colors, and events.</p>
+
+      <div class="underline-tabs" style="margin-bottom:14px;">
+        <button class="u-tab active" id="authTabLogin" type="button" onclick="switchAuthTab('login')">Sign In</button>
+        <button class="u-tab" id="authTabSignup" type="button" onclick="switchAuthTab('signup')">Create Account</button>
+      </div>
+
+      <form id="authForm" class="settings-form" onsubmit="handleAuthSubmit(event)">
+        <div id="authNameWrap" class="hidden">
+          <label class="field-block-label">Display Name</label>
+          <input type="text" id="authDisplayName" class="dark-input" placeholder="e.g. Alexandria" />
+        </div>
+        <div>
+          <label class="field-block-label">Email</label>
+          <input type="email" id="authEmail" class="dark-input" placeholder="you@example.com" required />
+        </div>
+        <div>
+          <label class="field-block-label">Password</label>
+          <input type="password" id="authPassword" class="dark-input" placeholder="Minimum 6 characters" minlength="6" required />
+        </div>
+        <p id="authErrorText" class="error-msg hidden"></p>
+        <button type="submit" class="pill-blue-full" id="authSubmitBtn">Sign In</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="toastBanner" class="toast-banner hidden" role="status"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
