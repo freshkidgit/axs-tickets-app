@@ -69,18 +69,24 @@
         <!-- Featured Event Carousel (Swipeable Left/Right) -->
         <div class="featured-carousel" id="featuredCarousel"></div>
 
-        <!-- Explore Event Genres (From Video) -->
+        <!-- Explore Event Genres (Exact from Video) -->
         <div class="genres-section">
           <h2 class="section-heading">Explore Event Genres</h2>
           <div class="genres-rail">
-            <button class="genre-card genre-music" onclick="setDiscoverGenre('music', this)">
+            <button class="genre-card genre-music" onclick="setDiscoverGenre('music')">
+              <img src="assets/u2_banner.jpg" alt="" class="genre-bg-img" />
+              <div class="genre-overlay genre-overlay-music"></div>
               <span class="genre-label">Music</span>
             </button>
-            <button class="genre-card genre-sports" onclick="setDiscoverGenre('sports', this)">
+            <button class="genre-card genre-sports" onclick="setDiscoverGenre('sports')">
+              <img src="assets/dodgers_banner.jpg" alt="" class="genre-bg-img" />
+              <div class="genre-overlay genre-overlay-sports"></div>
               <span class="genre-label">Sports</span>
             </button>
-            <button class="genre-card genre-arts" onclick="setDiscoverGenre('all', this)">
-              <span class="genre-label">All Events</span>
+            <button class="genre-card genre-arts" onclick="setDiscoverGenre('all')">
+              <img src="assets/straykids_banner.jpg" alt="" class="genre-bg-img" />
+              <div class="genre-overlay genre-overlay-arts"></div>
+              <span class="genre-label">Arts &amp; Theater</span>
             </button>
           </div>
         </div>
@@ -90,18 +96,9 @@
           <h2 class="section-heading">Recently Viewed</h2>
           <div class="recently-rail" id="eventsGrid"></div>
         </div>
-
-        <!-- All Upcoming Shows (Scrollable Vertical List) -->
-        <div class="discover-list-section">
-          <div class="flow-section-head" style="margin-bottom:10px;">
-            <h2 class="section-heading" style="margin:0;">Popular Events</h2>
-            <span id="discoverGenreBadge" class="blue-text-btn" style="font-size:12px;">All</span>
-          </div>
-          <div id="discoverShowsList" class="discover-shows-list"></div>
-        </div>
       </section>
 
-      <!-- ==================== VIEW 1B: YOUR EVENTS HUB (Pixel-Matched Ticket Place) ==================== -->
+      <!-- ==================== VIEW 1B: YOUR EVENTS HUB (Exact from Video vf_31) ==================== -->
       <section id="view-events" class="view" aria-label="Your Events">
         <header class="events-hub-header">
           <h1>Your Events</h1>
@@ -112,9 +109,6 @@
           <button class="u-tab" data-evtab="transferred" onclick="switchEventsHubTab('transferred', this)">Transferred</button>
           <button class="u-tab" data-evtab="past" onclick="switchEventsHubTab('past', this)">Past</button>
         </div>
-
-        <!-- Hero Ticket Card (Upcoming Tab) -->
-        <div id="hubHeroCard" class="hub-hero-card"></div>
 
         <div class="hub-subline">
           <span>Don't See Your Tickets?</span>
