@@ -3,7 +3,7 @@ const SUPABASE_URL = 'https://whpwbrfzugilfwnejddv.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndocHdicmZ6dWdpbGZ3bmVqZGR2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0MzA5MjEsImV4cCI6MjExMzAwNjkyMX0.w7BxLESRMztrtaJ60INR11ZxnIyTE6E3Pi61H0-MAQo';
 const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
-const STORAGE_KEY_EVENTS = 'axs_mobile_events_v4';
+const STORAGE_KEY_EVENTS = 'axs_mobile_events_v5';
 const STORAGE_KEY_PROFILE = 'axs_mobile_profile_v4';
 const STORAGE_KEY_TRANSFERS = 'axs_mobile_transfers_v3';
 
@@ -49,6 +49,86 @@ const DEFAULT_EVENTS = [
     seats: [
       { id: 'skz-1', sec: 'SEC 102', row: 'F', seat: '14', tier: 'Reserved Seating' },
       { id: 'skz-2', sec: 'SEC 102', row: 'F', seat: '15', tier: 'Reserved Seating' }
+    ]
+  },
+  {
+    id: 'evt-bruno',
+    artist: 'Bruno Mars: Live in Lisboa',
+    dateTime: 'Sat, Jun 19, 2027 • 8:30 PM',
+    doors: '6:30 PM',
+    venue: 'Estádio da Luz',
+    city: 'Lisboa, Portugal',
+    address: 'Av. Eusébio da Silva Ferreira, 1500-313 Lisboa, Portugal',
+    gate: 'Porta 12 Entrance',
+    thumb: 'assets/bieber_featured.jpg',
+    featured: false,
+    seats: [
+      { id: 'bm-1', sec: 'Sector 14', row: 'C', seat: '21', tier: 'VIP Floor' },
+      { id: 'bm-2', sec: 'Sector 14', row: 'C', seat: '22', tier: 'VIP Floor' }
+    ]
+  },
+  {
+    id: 'evt-nos',
+    artist: 'NOS Alive Festival 2027',
+    dateTime: 'Fri, Jul 09, 2027 • 4:00 PM',
+    doors: '3:00 PM',
+    venue: 'Passeio Marítimo de Algés',
+    city: 'Lisboa, Portugal',
+    address: 'Passeio Marítimo de Algés, 1495-165 Algés, Portugal',
+    gate: 'Main Festival Gate',
+    thumb: 'assets/conan_banner.jpg',
+    featured: false,
+    seats: [
+      { id: 'nos-1', sec: 'GA', row: 'Pass', seat: '101', tier: '3-Day Pass' },
+      { id: 'nos-2', sec: 'GA', row: 'Pass', seat: '102', tier: '3-Day Pass' }
+    ]
+  },
+  {
+    id: 'evt-lakers',
+    artist: 'LA Lakers vs. Golden State Warriors (NBA)',
+    dateTime: 'Wed, Jan 20, 2027 • 7:30 PM',
+    doors: '6:00 PM',
+    venue: 'Crypto.com Arena',
+    city: 'Los Angeles CA',
+    address: '1111 S Figueroa St, Los Angeles, CA 90015',
+    gate: 'Star Plaza Entrance',
+    thumb: 'assets/lakers_banner.jpg',
+    featured: false,
+    seats: [
+      { id: 'lak-1', sec: '111', row: '4', seat: '13', tier: 'Lower Bowl' },
+      { id: 'lak-2', sec: '111', row: '4', seat: '14', tier: 'Lower Bowl' }
+    ]
+  },
+  {
+    id: 'evt-kings',
+    artist: 'LA Kings vs. Edmonton Oilers (NHL)',
+    dateTime: 'Sat, Feb 06, 2027 • 7:00 PM',
+    doors: '5:30 PM',
+    venue: 'Crypto.com Arena',
+    city: 'Los Angeles CA',
+    address: '1111 S Figueroa St, Los Angeles, CA 90015',
+    gate: 'Gate B',
+    thumb: 'assets/kings_banner.jpg',
+    featured: false,
+    seats: [
+      { id: 'kng-1', sec: '105', row: '8', seat: '5', tier: 'Club Level' },
+      { id: 'kng-2', sec: '105', row: '8', seat: '6', tier: 'Club Level' }
+    ]
+  },
+  {
+    id: 'evt-dodgers',
+    artist: 'LA Dodgers vs. New York Yankees (MLB)',
+    dateTime: 'Fri, May 14, 2027 • 7:10 PM',
+    doors: '5:10 PM',
+    venue: 'Dodger Stadium',
+    city: 'Los Angeles CA',
+    address: '1000 Vin Scully Ave, Los Angeles, CA 90012',
+    gate: 'Centerfield Gate',
+    thumb: 'assets/dodgers_banner.jpg',
+    featured: false,
+    seats: [
+      { id: 'dod-1', sec: 'Field 24', row: 'G', seat: '7', tier: 'Field Box' },
+      { id: 'dod-2', sec: 'Field 24', row: 'G', seat: '8', tier: 'Field Box' }
     ]
   }
 ];
