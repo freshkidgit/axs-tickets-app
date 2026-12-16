@@ -98,7 +98,7 @@
         </div>
       </section>
 
-      <!-- ==================== VIEW 1B: YOUR EVENTS HUB (Exact from Video vf_31) ==================== -->
+      <!-- ==================== VIEW 1B: YOUR EVENTS HUB (Hero Card + List from Screenshot) ==================== -->
       <section id="view-events" class="view" aria-label="Your Events">
         <header class="events-hub-header">
           <h1>Your Events</h1>
@@ -109,6 +109,9 @@
           <button class="u-tab" data-evtab="transferred" onclick="switchEventsHubTab('transferred', this)">Transferred</button>
           <button class="u-tab" data-evtab="past" onclick="switchEventsHubTab('past', this)">Past</button>
         </div>
+
+        <!-- Big Hero Ticket Card (Controlled by Featured/Hero setting) -->
+        <div id="hubHeroCard" class="hub-hero-card"></div>
 
         <div class="hub-subline">
           <span>Don't See Your Tickets?</span>

@@ -696,10 +696,13 @@ function switchEventsHubTab(tab, btn) {
 }
 
 function renderEventsHub() {
+  const heroEl = document.getElementById('hubHeroCard');
   const listEl = document.getElementById('eventsHubList');
-  if (!listEl) return;
+  if (!listEl || !heroEl) return;
 
   if (activeEventsHubTab === 'transferred') {
+    heroEl.innerHTML = '';
+    heroEl.classList.add('hidden');
     if (transferHistory.length === 0) {
       listEl.innerHTML = `<div class="navy-options-list"><p style="color:var(--text-muted);font-size:13px;">No transferred tickets yet.</p></div>`;
       return;
@@ -723,11 +726,45 @@ function renderEventsHub() {
   }
 
   if (activeEventsHubTab === 'past') {
+    heroEl.innerHTML = '';
+    heroEl.classList.add('hidden');
     listEl.innerHTML = `<div class="navy-options-list"><p style="color:var(--text-muted);font-size:13px;">No past events in your history.</p></div>`;
     return;
   }
 
-  listEl.innerHTML = eventsData
+  heroEl.classList.remove('hidden');
+  const featuredFirst = [
+    ...eventsData.filter((e) => e.featured),
+    ...eventsData.filter((e) => !e.featured)
+  ];
+  const heroCandidates = featuredFirst.slice(0, Math.min(2, featuredFirst.length));
+  if (hubHeroIndex >= heroCandidates.length) hubHeroIndex = 0;
+  const heroEvt = heroCandidates[hubHeroIndex];
+
+  if (heroEvt) {
+    heroEl.innerHTML = `
+      <div class="hub-hero-media">
+        <img src="${escapeHtml(heroEvt.thumb || 'assets/u2_banner.jpg')}" alt="${escapeHtml(heroEvt.artist)}" class="hub-hero-img" />
+        <div class="hub-hero-fade"></div>
+      </div>
+      <div class="hub-hero-content">
+        <div class="hub-hero-title">${escapeHtml(heroEvt.artist)}</div>
+        <div class="hub-hero-meta">${escapeHtml(heroEvt.dateTime)} | ${escapeHtml(heroEvt.venue)}, ${escapeHtml(heroEvt.city)}</div>
+        <button class="hub-view-ticket-btn" onclick="openEventDetails('${heroEvt.id}')">View Ticket</button>
+        <div class="hub-dots">
+          ${heroCandidates
+            .map(
+              (_, i) =>
+                `<button class="hub-dot ${i === hubHeroIndex ? 'active' : ''}" onclick="setHubHeroIndex(${i})" aria-label="Slide ${i + 1}"></button>`
+            )
+            .join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  const listEvents = eventsData.filter((e) => !heroEvt || e.id !== heroEvt.id);
+  listEl.innerHTML = listEvents
     .map(
       (evt) => `
       <article class="hub-event-card" onclick="openEventDetails('${evt.id}')">
@@ -741,6 +778,11 @@ function renderEventsHub() {
     `
     )
     .join('');
+}
+
+function setHubHeroIndex(idx) {
+  hubHeroIndex = idx;
+  renderEventsHub();
 }
 
 // ==================== MY TICKETS / MOBILE ID ====================

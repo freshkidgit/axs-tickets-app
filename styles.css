@@ -23,13 +23,25 @@
   padding: 0;
 }
 
-html,
+html {
+  height: 100%;
+  background-color: #06102d;
+}
+
 body {
-  min-height: 100%;
-  background: var(--bg-outer);
+  min-height: 100lvh;
+  min-height: 100vh;
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  background-color: #06102d;
   color: var(--text-primary);
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
 }
 
 button,
@@ -113,25 +125,43 @@ button {
   letter-spacing: 0.08em;
 }
 
-/* ==================== PHONE SHELL (Natural Smooth Scrolling + Safe-Area) ==================== */
+/* ==================== PHONE SHELL (Exact Full-Screen iOS Web App Shell) ==================== */
 .phone-shell {
-  width: 100%;
-  max-width: 430px;
-  min-height: 100dvh;
-  margin: 0 auto;
-  background: var(--bg-app);
   position: relative;
+  width: 100%;
+  max-width: 440px;
+  height: 100dvh;
+  margin: 0 auto;
+  background-color: var(--bg-app);
   display: flex;
   flex-direction: column;
+  overflow: hidden;
   padding-top: env(safe-area-inset-top, 0px);
   box-shadow: 0 0 60px rgba(0, 0, 0, 0.75);
+}
+
+@media (max-width: 768px) {
+  .phone-shell {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    min-height: 100lvh;
+    height: 100%;
+    max-width: 100%;
+  }
 }
 
 .screen-viewport {
   flex: 1;
   min-height: 0;
-  padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
   overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px));
 }
 
 .view {
@@ -1365,22 +1395,20 @@ button {
   outline: none;
 }
 
-/* ==================== BOTTOM TAB BAR (Fixed to Viewport Bottom, 430px Centered) ==================== */
+/* ==================== BOTTOM TAB BAR (Exact iOS Safe-Area Anchored) ==================== */
 .bottom-tab-bar {
-  position: fixed;
+  position: absolute;
   bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
+  left: 0;
+  right: 0;
   width: 100%;
-  max-width: 430px;
   box-sizing: border-box;
-  background: rgba(4, 11, 34, 0.96);
-  backdrop-filter: blur(14px);
+  background-color: #040b22;
   border-top: 0.5px solid var(--border-subtle);
   display: flex;
   justify-content: space-around;
   align-items: center;
-  padding: 10px 0 max(20px, calc(10px + env(safe-area-inset-bottom, 0px)));
+  padding: 6px 0 max(14px, env(safe-area-inset-bottom, 14px));
   z-index: 500;
 }
 
