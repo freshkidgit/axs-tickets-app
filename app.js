@@ -582,8 +582,20 @@ function renderDiscover() {
     document.getElementById('featuredDateTime').textContent = featured.dateTime;
     document.getElementById('featuredArtist').textContent = featured.artist;
     document.getElementById('featuredVenue').textContent = `${featured.venue}, ${featured.city}`;
-    document.getElementById('featuredImg').src = featured.thumb || 'assets/bieber_featured.jpg';
+    document.getElementById('featuredImg').src = featured.thumb || 'assets/u2_banner.jpg';
     document.getElementById('featuredCard').dataset.id = featured.id;
+  }
+
+  const peek = eventsData.find((e) => !featured || e.id !== featured.id) || eventsData[0];
+  if (peek) {
+    const pImg = document.getElementById('featuredPeekImg');
+    const pDate = document.getElementById('featuredPeekDate');
+    const pArtist = document.getElementById('featuredPeekArtist');
+    const pVenue = document.getElementById('featuredPeekVenue');
+    if (pImg) pImg.src = peek.thumb || 'assets/straykids_banner.jpg';
+    if (pDate) pDate.textContent = peek.dateTime;
+    if (pArtist) pArtist.textContent = peek.artist;
+    if (pVenue) pVenue.textContent = `${peek.venue}, ${peek.city}`;
   }
 
   const q = searchQuery.trim().toLowerCase();
@@ -604,14 +616,14 @@ function renderDiscover() {
   grid.innerHTML = filtered
     .map(
       (evt) => `
-      <article class="recent-card" onclick="openEventDetails('${evt.id}')">
+      <article class="recent-card" onclick="openEventDetails('${evt.id}')" title="${escapeHtml(evt.artist)}">
         <div class="recent-thumb-wrap">
-          <div class="recent-hot-badge">🔥</div>
+          <div class="recent-hot-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2c1 3 4 4.5 4 8a4 4 0 1 1-8 0c0-1.6.7-3 1.5-4 .3 1.2 1.2 2 2 2-.2-2 .5-4 .5-6z" />
+            </svg>
+          </div>
           <img src="${escapeHtml(evt.thumb || 'assets/concert_1.jpg')}" alt="${escapeHtml(evt.artist)}" class="recent-thumb-img" />
-        </div>
-        <div class="recent-meta">
-          <strong>${escapeHtml(evt.artist)}</strong>
-          <span>${escapeHtml(evt.venue)}</span>
         </div>
       </article>
     `

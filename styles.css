@@ -326,51 +326,46 @@ button {
 
 .recent-card {
   flex: 0 0 185px;
+  height: 78px;
   background: var(--bg-surface);
-  border-radius: 8px;
+  border-radius: 10px;
   overflow: hidden;
   cursor: pointer;
+  position: relative;
 }
 
 .recent-thumb-wrap {
   position: relative;
-  height: 82px;
-  display: flex;
-  background: linear-gradient(135deg, #d946ef, #7c2ae8 45%, #0066cc);
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 .recent-hot-badge {
-  width: 34px;
-  height: 100%;
-  display: grid;
-  place-items: center;
-  font-size: 16px;
-  background: linear-gradient(180deg, #ec4899, #7c2ae8);
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 58px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  padding-left: 12px;
+  background: linear-gradient(155deg, #ec4899 0%, #9333ea 100%);
+  clip-path: polygon(0 0, 100% 0, 68% 100%, 0 100%);
+}
+
+.recent-hot-badge svg {
+  width: 22px;
+  height: 22px;
+  color: #ffffff;
 }
 
 .recent-thumb-img {
-  flex: 1;
   width: 100%;
   height: 100%;
   object-fit: cover;
-}
-
-.recent-meta {
-  padding: 9px 10px;
-}
-
-.recent-meta strong {
   display: block;
-  font-size: 13.5px;
-  font-weight: 700;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.recent-meta span {
-  font-size: 11.5px;
-  color: var(--text-muted);
 }
 
 /* ==================== APP BAR & UNDERLINE TABS ==================== */
@@ -1330,7 +1325,7 @@ button {
   outline: none;
 }
 
-/* ==================== BOTTOM TAB BAR (iPhone Safe-Area Anchored) ==================== */
+/* ==================== BOTTOM TAB BAR (Matched Size & Position) ==================== */
 .bottom-tab-bar {
   position: absolute;
   bottom: 0;
@@ -1343,7 +1338,7 @@ button {
   display: flex;
   justify-content: space-around;
   align-items: center;
-  padding: 6px 0 max(14px, env(safe-area-inset-bottom, 14px));
+  padding: 12px 0 max(22px, calc(12px + env(safe-area-inset-bottom, 0px)));
   z-index: 500;
 }
 
@@ -1356,8 +1351,8 @@ button {
 }
 
 .b-tab svg {
-  width: 22px;
-  height: 22px;
+  width: 26px;
+  height: 26px;
 }
 
 .b-tab.active {
