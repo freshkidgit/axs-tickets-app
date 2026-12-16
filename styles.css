@@ -113,41 +113,24 @@ button {
   letter-spacing: 0.08em;
 }
 
-/* ==================== PHONE SHELL (430px Centered Mobile App + iPhone Safe-Area Fix) ==================== */
+/* ==================== PHONE SHELL (Natural Smooth Scrolling + Safe-Area) ==================== */
 .phone-shell {
   width: 100%;
   max-width: 430px;
-  height: 100vh;
+  min-height: 100dvh;
   margin: 0 auto;
   background: var(--bg-app);
   position: relative;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
   padding-top: env(safe-area-inset-top, 0px);
   box-shadow: 0 0 60px rgba(0, 0, 0, 0.75);
 }
 
-@media (max-width: 768px) {
-  .phone-shell {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    width: 100%;
-    max-width: 100%;
-    min-height: 100lvh;
-    height: 100%;
-  }
-}
-
 .screen-viewport {
   flex: 1;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior-y: contain;
-  padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+  min-height: 0;
+  padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
   overflow-x: hidden;
 }
 
@@ -227,11 +210,66 @@ button {
 }
 
 /* Featured Carousel */
+.discover-list-section {
+  padding: 4px 18px 24px;
+}
+
+.discover-shows-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.discover-show-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 10px;
+  cursor: pointer;
+}
+
+.discover-show-thumb {
+  width: 60px;
+  height: 60px;
+  border-radius: 8px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.discover-show-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.discover-show-date {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--sky);
+  margin-bottom: 2px;
+}
+
+.discover-show-title {
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.discover-show-venue {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
 .featured-carousel {
   display: flex;
   gap: 12px;
   padding: 4px 18px 16px;
   overflow-x: auto;
+  touch-action: pan-x pan-y;
   scrollbar-width: none;
 }
 
@@ -1327,20 +1365,22 @@ button {
   outline: none;
 }
 
-/* ==================== BOTTOM TAB BAR (Matched Size & Position) ==================== */
+/* ==================== BOTTOM TAB BAR (Fixed to Viewport Bottom, 430px Centered) ==================== */
 .bottom-tab-bar {
-  position: absolute;
+  position: fixed;
   bottom: 0;
-  left: 0;
-  right: 0;
+  left: 50%;
+  transform: translateX(-50%);
   width: 100%;
+  max-width: 430px;
   box-sizing: border-box;
-  background: #040b22;
+  background: rgba(4, 11, 34, 0.96);
+  backdrop-filter: blur(14px);
   border-top: 0.5px solid var(--border-subtle);
   display: flex;
   justify-content: space-around;
   align-items: center;
-  padding: 12px 0 max(22px, calc(12px + env(safe-area-inset-bottom, 0px)));
+  padding: 10px 0 max(20px, calc(10px + env(safe-area-inset-bottom, 0px)));
   z-index: 500;
 }
 

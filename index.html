@@ -34,7 +34,7 @@
   <div class="phone-shell">
     <main class="screen-viewport">
 
-      <!-- ==================== VIEW 1: DISCOVER (Pixel-Matched Home Screen) ==================== -->
+      <!-- ==================== VIEW 1: DISCOVER (Overhauled Landing Page) ==================== -->
       <section id="view-discover" class="view active" aria-label="Discover">
         <div class="discover-top">
           <div class="greeting-row">
@@ -56,39 +56,48 @@
             />
             <button id="clearSearchBtn" class="clear-x hidden" onclick="clearSearch()" aria-label="Clear">&times;</button>
           </div>
+
+          <div class="location-row">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z" />
+              <circle cx="12" cy="11" r="2.2" />
+            </svg>
+            <span id="userCityLabel">Los Angeles</span>
+          </div>
         </div>
 
-        <!-- Featured Event Carousel (Justin Bieber card + peek of next card) -->
-        <div class="featured-carousel" id="featuredCarousel">
-          <article class="featured-hero-card" id="featuredCard" onclick="openFeaturedEvent()">
-            <div class="featured-img-wrap">
-              <img src="assets/bieber_featured.jpg" alt="Featured Event" class="featured-img" id="featuredImg" />
-              <div class="featured-img-overlay"></div>
-              <div class="featured-card-body">
-                <p class="featured-date" id="featuredDateTime">SAT NOV 22, 2024 – 9:00 PM</p>
-                <h2 class="featured-artist" id="featuredArtist">Justin Bieber</h2>
-                <p class="featured-venue" id="featuredVenue">Crypto.com Arena, Los Angeles CA</p>
-              </div>
-            </div>
-          </article>
+        <!-- Featured Event Carousel (Swipeable Left/Right) -->
+        <div class="featured-carousel" id="featuredCarousel"></div>
 
-          <article class="featured-peek-card" id="featuredPeekCard" onclick="openNextFeatured()">
-            <div class="featured-img-wrap">
-              <img src="assets/straykids_banner.jpg" alt="Upcoming Event" class="featured-img" id="featuredPeekImg" />
-              <div class="featured-img-overlay"></div>
-              <div class="featured-card-body">
-                <p class="featured-date" id="featuredPeekDate">Tue, Jul 27, 2027 • 7:30 PM</p>
-                <h2 class="featured-artist" id="featuredPeekArtist">STRAY KIDS WORLD TOUR</h2>
-                <p class="featured-venue" id="featuredPeekVenue">GelreDome, Arnhem</p>
-              </div>
-            </div>
-          </article>
+        <!-- Explore Event Genres (From Video) -->
+        <div class="genres-section">
+          <h2 class="section-heading">Explore Event Genres</h2>
+          <div class="genres-rail">
+            <button class="genre-card genre-music" onclick="setDiscoverGenre('music', this)">
+              <span class="genre-label">Music</span>
+            </button>
+            <button class="genre-card genre-sports" onclick="setDiscoverGenre('sports', this)">
+              <span class="genre-label">Sports</span>
+            </button>
+            <button class="genre-card genre-arts" onclick="setDiscoverGenre('all', this)">
+              <span class="genre-label">All Events</span>
+            </button>
+          </div>
         </div>
 
-        <!-- Recently Viewed Section -->
+        <!-- Recently Viewed Strip -->
         <div class="recently-section" id="recentlyViewedSection">
           <h2 class="section-heading">Recently Viewed</h2>
           <div class="recently-rail" id="eventsGrid"></div>
+        </div>
+
+        <!-- All Upcoming Shows (Scrollable Vertical List) -->
+        <div class="discover-list-section">
+          <div class="flow-section-head" style="margin-bottom:10px;">
+            <h2 class="section-heading" style="margin:0;">Popular Events</h2>
+            <span id="discoverGenreBadge" class="blue-text-btn" style="font-size:12px;">All</span>
+          </div>
+          <div id="discoverShowsList" class="discover-shows-list"></div>
         </div>
       </section>
 

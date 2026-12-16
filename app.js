@@ -3,7 +3,7 @@ const SUPABASE_URL = 'https://whpwbrfzugilfwnejddv.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndocHdicmZ6dWdpbGZ3bmVqZGR2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0MzA5MjEsImV4cCI6MjExMzAwNjkyMX0.w7BxLESRMztrtaJ60INR11ZxnIyTE6E3Pi61H0-MAQo';
 const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
-const STORAGE_KEY_EVENTS = 'axs_mobile_events_v6';
+const STORAGE_KEY_EVENTS = 'axs_mobile_events_v7';
 const STORAGE_KEY_PROFILE = 'axs_mobile_profile_v4';
 const STORAGE_KEY_TRANSFERS = 'axs_mobile_transfers_v3';
 
@@ -68,22 +68,6 @@ const DEFAULT_EVENTS = [
     ]
   },
   {
-    id: 'evt-nos',
-    artist: 'NOS Alive Festival 2027',
-    dateTime: 'Fri, Jul 09, 2027 • 4:00 PM',
-    doors: '3:00 PM',
-    venue: 'Passeio Marítimo de Algés',
-    city: 'Lisboa, Portugal',
-    address: 'Passeio Marítimo de Algés, 1495-165 Algés, Portugal',
-    gate: 'Main Festival Gate',
-    thumb: 'assets/conan_banner.jpg',
-    featured: false,
-    seats: [
-      { id: 'nos-1', sec: 'GA', row: 'Pass', seat: '101', tier: '3-Day Pass' },
-      { id: 'nos-2', sec: 'GA', row: 'Pass', seat: '102', tier: '3-Day Pass' }
-    ]
-  },
-  {
     id: 'evt-lakers',
     artist: 'LA Lakers vs. Golden State Warriors (NBA)',
     dateTime: 'Wed, Jan 20, 2027 • 7:30 PM',
@@ -140,6 +124,7 @@ let userProfile = loadLocalProfile();
 let transferHistory = loadLocalTransfers();
 
 let searchQuery = '';
+let discoverGenre = 'all';
 let activeEventsHubTab = 'upcoming';
 let hubHeroIndex = 0;
 let activeTicketEventId = eventsData[1]?.id || eventsData[0]?.id;
@@ -459,6 +444,8 @@ function applyProfileToUI() {
   if (recentSec) recentSec.classList.toggle('hidden', theme.showRecentlyViewed === false);
 
   document.getElementById('greetingTitle').textContent = `${greeting}, ${name}!`;
+  const cityLabel = document.getElementById('userCityLabel');
+  if (cityLabel) cityLabel.textContent = city;
   document.getElementById('avatarBadge').textContent = initials;
 
   // Sync settings form inputs
@@ -582,6 +569,15 @@ function navigateTo(viewName) {
 }
 
 // ==================== DISCOVER ====================
+function setDiscoverGenre(genre) {
+  discoverGenre = genre;
+  const badge = document.getElementById('discoverGenreBadge');
+  if (badge) {
+    badge.textContent = genre === 'music' ? 'Music' : genre === 'sports' ? 'Sports' : 'All';
+  }
+  renderDiscover();
+}
+
 function renderDiscover() {
   const carousel = document.getElementById('featuredCarousel');
   if (carousel && eventsData.length > 0) {
@@ -609,36 +605,59 @@ function renderDiscover() {
   }
 
   const q = searchQuery.trim().toLowerCase();
-  const filtered = eventsData.filter(
-    (evt) =>
+  const filtered = eventsData.filter((evt) => {
+    const isSports = evt.genre === 'sports' || /\b(NBA|NHL|MLB|Lakers|Kings|Dodgers)\b/i.test(evt.artist);
+    const matchGenre =
+      discoverGenre === 'all' ||
+      (discoverGenre === 'sports' && isSports) ||
+      (discoverGenre === 'music' && !isSports);
+    const matchSearch =
       !q ||
       evt.artist.toLowerCase().includes(q) ||
       evt.venue.toLowerCase().includes(q) ||
-      evt.city.toLowerCase().includes(q)
-  );
+      evt.city.toLowerCase().includes(q);
+    return matchGenre && matchSearch;
+  });
 
   const grid = document.getElementById('eventsGrid');
   if (filtered.length === 0) {
     grid.innerHTML = `<div style="color:var(--text-muted);font-size:13px;">No matching events found.</div>`;
-    return;
+  } else {
+    grid.innerHTML = filtered
+      .map(
+        (evt) => `
+        <article class="recent-card" onclick="openEventDetails('${evt.id}')" title="${escapeHtml(evt.artist)}">
+          <div class="recent-thumb-wrap">
+            <div class="recent-hot-badge">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M13.5 2.2c.4 2.7 2.8 4.4 4.1 6.7 1 1.8 1.2 4.1.3 6.2-1.1 2.7-3.6 4.4-6.4 4.4-3.7 0-6.5-2.7-6.5-6.4 0-2.6 1.2-4.8 3.2-6.4.2 1.5 1 2.5 2.1 3-.2-2.8 1-5.4 3.2-7.5zm-1.6 14.3c1.6 0 2.7-1.1 2.7-2.6 0-1.1-.6-2-1.5-2.9-.1 1-.6 1.7-1.3 2-.5-.8-.6-1.6-.3-2.5-1.1.8-1.7 1.9-1.7 3.2 0 1.6 1 2.8 2.1 2.8z" />
+              </svg>
+            </div>
+            <img src="${escapeHtml(evt.thumb || 'assets/concert_1.jpg')}" alt="${escapeHtml(evt.artist)}" class="recent-thumb-img" />
+          </div>
+        </article>
+      `
+      )
+      .join('');
   }
 
-  grid.innerHTML = filtered
-    .map(
-      (evt) => `
-      <article class="recent-card" onclick="openEventDetails('${evt.id}')" title="${escapeHtml(evt.artist)}">
-        <div class="recent-thumb-wrap">
-          <div class="recent-hot-badge">
-            <svg viewBox="0 0 24 24" fill="currentColor">
-              <path d="M13.5 2.2c.4 2.7 2.8 4.4 4.1 6.7 1 1.8 1.2 4.1.3 6.2-1.1 2.7-3.6 4.4-6.4 4.4-3.7 0-6.5-2.7-6.5-6.4 0-2.6 1.2-4.8 3.2-6.4.2 1.5 1 2.5 2.1 3-.2-2.8 1-5.4 3.2-7.5zm-1.6 14.3c1.6 0 2.7-1.1 2.7-2.6 0-1.1-.6-2-1.5-2.9-.1 1-.6 1.7-1.3 2-.5-.8-.6-1.6-.3-2.5-1.1.8-1.7 1.9-1.7 3.2 0 1.6 1 2.8 2.1 2.8z" />
-            </svg>
+  const listEl = document.getElementById('discoverShowsList');
+  if (listEl) {
+    listEl.innerHTML = filtered
+      .map(
+        (evt) => `
+        <article class="discover-show-row" onclick="openEventDetails('${evt.id}')">
+          <img src="${escapeHtml(evt.thumb || 'assets/u2_banner.jpg')}" alt="${escapeHtml(evt.artist)}" class="discover-show-thumb" />
+          <div class="discover-show-info">
+            <div class="discover-show-date">${escapeHtml(evt.dateTime)}</div>
+            <div class="discover-show-title">${escapeHtml(evt.artist)}</div>
+            <div class="discover-show-venue">${escapeHtml(evt.venue)} &bull; ${escapeHtml(evt.city)}</div>
           </div>
-          <img src="${escapeHtml(evt.thumb || 'assets/concert_1.jpg')}" alt="${escapeHtml(evt.artist)}" class="recent-thumb-img" />
-        </div>
-      </article>
-    `
-    )
-    .join('');
+        </article>
+      `
+      )
+      .join('');
+  }
 }
 
 function openFeaturedEvent() {
