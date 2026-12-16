@@ -467,10 +467,6 @@ function applyProfileToUI() {
   document.getElementById('settingInitials').value = initials;
   document.getElementById('settingCity').value = city;
   document.getElementById('settingPhone').value = userProfile.phone || '+44 XXXXX XXX616';
-  document.getElementById('themeBgApp').value = theme.bgApp;
-  document.getElementById('themeBgSurface').value = theme.bgSurface;
-  document.getElementById('themeBlue').value = theme.blue;
-  document.getElementById('themePurple').value = theme.purple;
   document.getElementById('settingShowRecent').checked = theme.showRecentlyViewed !== false;
   const favInput = document.getElementById('settingFaviconUrl');
   if (favInput) favInput.value = theme.faviconUrl || 'assets/favicon.png';
@@ -481,12 +477,25 @@ function applyProfileToUI() {
   document.getElementById('verifyPhoneInput').value = masked;
 }
 
+function replaceHeadLink(id, rel, href, extraAttrs = {}) {
+  const existing = document.getElementById(id);
+  if (existing) existing.remove();
+  const link = document.createElement('link');
+  link.id = id;
+  link.rel = rel;
+  link.href = href;
+  Object.entries(extraAttrs).forEach(([k, v]) => link.setAttribute(k, v));
+  document.head.appendChild(link);
+}
+
 function applyFavicon(url) {
-  const href = url || 'assets/favicon.png';
-  const icon = document.getElementById('siteFavicon');
-  const apple = document.getElementById('appleTouchIcon');
-  if (icon) icon.href = href;
-  if (apple) apple.href = href;
+  const href = (url || '').trim() || 'assets/favicon.png';
+  replaceHeadLink('siteFavicon', 'icon', href);
+  replaceHeadLink('siteShortcutIcon', 'shortcut icon', href);
+  replaceHeadLink('appleTouchIcon', 'apple-touch-icon', href, { sizes: '180x180' });
+  replaceHeadLink('appleTouchIconPrecomposed', 'apple-touch-icon-precomposed', href, { sizes: '180x180' });
+  const preview = document.getElementById('faviconPreviewImg');
+  if (preview) preview.src = href;
 }
 
 function handleFaviconUpload(input) {
@@ -510,10 +519,7 @@ async function saveProfileSettings() {
   const phone = document.getElementById('settingPhone').value.trim() || '+44 XXXXX XXX616';
 
   const theme = {
-    bgApp: document.getElementById('themeBgApp').value,
-    bgSurface: document.getElementById('themeBgSurface').value,
-    blue: document.getElementById('themeBlue').value,
-    purple: document.getElementById('themePurple').value,
+    ...DEFAULT_THEME,
     showRecentlyViewed: document.getElementById('settingShowRecent').checked,
     faviconUrl: document.getElementById('settingFaviconUrl')?.value.trim() || 'assets/favicon.png'
   };

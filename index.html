@@ -4,8 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>AXS</title>
-  <link rel="icon" type="image/png" href="assets/favicon.png" id="siteFavicon" />
+  <link rel="icon" href="assets/favicon.png" id="siteFavicon" />
+  <link rel="shortcut icon" href="assets/favicon.png" id="siteShortcutIcon" />
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" id="appleTouchIcon" />
+  <link rel="apple-touch-icon-precomposed" sizes="180x180" href="assets/apple-touch-icon.png" id="appleTouchIconPrecomposed" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#06102d" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -554,10 +559,7 @@
 
           <!-- Profile & Interface Personalization -->
           <div class="navy-options-list">
-            <div class="flow-section-head" style="margin:0;">
-              <h3 class="settings-subhead">Personalize Interface</h3>
-              <button class="blue-text-btn" type="button" onclick="resetDefaultTheme()">Reset Theme</button>
-            </div>
+            <h3 class="settings-subhead">Personalize Account</h3>
 
             <div class="two-col-inputs">
               <div>
@@ -584,34 +586,16 @@
             <label class="field-block-label">Verification Phone</label>
             <input type="text" id="settingPhone" class="dark-input" value="+44 XXXXX XXX616" />
 
-            <div class="three-col-inputs">
-              <div>
-                <label class="field-block-label">App BG</label>
-                <input type="color" id="themeBgApp" class="color-input" value="#06102d" />
-              </div>
-              <div>
-                <label class="field-block-label">Card BG</label>
-                <input type="color" id="themeBgSurface" class="color-input" value="#0b1942" />
-              </div>
-              <div>
-                <label class="field-block-label">Accent</label>
-                <input type="color" id="themeBlue" class="color-input" value="#0066cc" />
-              </div>
-            </div>
-
-            <div class="two-col-inputs">
-              <div>
-                <label class="field-block-label">Gate Color</label>
-                <input type="color" id="themePurple" class="color-input" value="#7c2ae8" />
-              </div>
-              <label class="checkbox-inline">
-                <input type="checkbox" id="settingShowRecent" checked />
-                <span>Show Recently Viewed</span>
-              </label>
-            </div>
+            <label class="checkbox-inline">
+              <input type="checkbox" id="settingShowRecent" checked />
+              <span>Show Recently Viewed</span>
+            </label>
 
             <label class="field-block-label">Favicon URL (or upload image)</label>
-            <input type="text" id="settingFaviconUrl" class="dark-input" placeholder="assets/favicon.png or https://..." />
+            <div class="favicon-row">
+              <img id="faviconPreviewImg" src="assets/favicon.png" alt="Favicon preview" class="favicon-preview-box" />
+              <input type="text" id="settingFaviconUrl" class="dark-input" placeholder="assets/favicon.png or https://..." oninput="applyFavicon(this.value)" />
+            </div>
             <input type="file" id="settingFaviconFile" class="dark-input" accept="image/*" onchange="handleFaviconUpload(this)" />
 
             <button class="pill-blue-btn" type="button" onclick="saveProfileSettings()">Save &amp; Apply Personalization</button>

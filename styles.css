@@ -1395,6 +1395,22 @@ button {
   accent-color: var(--blue);
 }
 
+.favicon-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.favicon-preview-box {
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  object-fit: contain;
+  background: #ffffff;
+  border: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+}
+
 .toast-banner {
   position: fixed;
   bottom: 74px;
