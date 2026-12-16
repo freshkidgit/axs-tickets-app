@@ -325,8 +325,8 @@ button {
 }
 
 .recent-card {
-  flex: 0 0 185px;
-  height: 78px;
+  flex: 0 0 248px;
+  height: 84px;
   background: var(--bg-surface);
   border-radius: 10px;
   overflow: hidden;
@@ -346,19 +346,21 @@ button {
   left: 0;
   top: 0;
   bottom: 0;
-  width: 58px;
+  width: 54px;
   z-index: 2;
   display: flex;
   align-items: center;
-  padding-left: 12px;
-  background: linear-gradient(155deg, #ec4899 0%, #9333ea 100%);
-  clip-path: polygon(0 0, 100% 0, 68% 100%, 0 100%);
+  padding-left: 10px;
+  padding-bottom: 6px;
+  background: linear-gradient(155deg, #f43f8e 0%, #8b2cf5 100%);
+  clip-path: polygon(0 0, 100% 0, 60% 100%, 0 100%);
 }
 
 .recent-hot-badge svg {
   width: 22px;
   height: 22px;
   color: #ffffff;
+  transform: rotate(-14deg);
 }
 
 .recent-thumb-img {

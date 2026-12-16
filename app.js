@@ -3,7 +3,7 @@ const SUPABASE_URL = 'https://whpwbrfzugilfwnejddv.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndocHdicmZ6dWdpbGZ3bmVqZGR2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0MzA5MjEsImV4cCI6MjExMzAwNjkyMX0.w7BxLESRMztrtaJ60INR11ZxnIyTE6E3Pi61H0-MAQo';
 const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
-const STORAGE_KEY_EVENTS = 'axs_mobile_events_v5';
+const STORAGE_KEY_EVENTS = 'axs_mobile_events_v6';
 const STORAGE_KEY_PROFILE = 'axs_mobile_profile_v4';
 const STORAGE_KEY_TRANSFERS = 'axs_mobile_transfers_v3';
 
@@ -583,25 +583,29 @@ function navigateTo(viewName) {
 
 // ==================== DISCOVER ====================
 function renderDiscover() {
-  const featured = eventsData.find((e) => e.featured) || eventsData[0];
-  if (featured) {
-    document.getElementById('featuredDateTime').textContent = featured.dateTime;
-    document.getElementById('featuredArtist').textContent = featured.artist;
-    document.getElementById('featuredVenue').textContent = `${featured.venue}, ${featured.city}`;
-    document.getElementById('featuredImg').src = featured.thumb || 'assets/u2_banner.jpg';
-    document.getElementById('featuredCard').dataset.id = featured.id;
-  }
-
-  const peek = eventsData.find((e) => !featured || e.id !== featured.id) || eventsData[0];
-  if (peek) {
-    const pImg = document.getElementById('featuredPeekImg');
-    const pDate = document.getElementById('featuredPeekDate');
-    const pArtist = document.getElementById('featuredPeekArtist');
-    const pVenue = document.getElementById('featuredPeekVenue');
-    if (pImg) pImg.src = peek.thumb || 'assets/straykids_banner.jpg';
-    if (pDate) pDate.textContent = peek.dateTime;
-    if (pArtist) pArtist.textContent = peek.artist;
-    if (pVenue) pVenue.textContent = `${peek.venue}, ${peek.city}`;
+  const carousel = document.getElementById('featuredCarousel');
+  if (carousel && eventsData.length > 0) {
+    const ordered = [
+      ...eventsData.filter((e) => e.featured),
+      ...eventsData.filter((e) => !e.featured)
+    ];
+    carousel.innerHTML = ordered
+      .map(
+        (evt, idx) => `
+        <article class="${idx === 0 ? 'featured-hero-card' : 'featured-peek-card'}" onclick="openEventDetails('${evt.id}')">
+          <div class="featured-img-wrap">
+            <img src="${escapeHtml(evt.thumb || 'assets/u2_banner.jpg')}" alt="${escapeHtml(evt.artist)}" class="featured-img" />
+            <div class="featured-img-overlay"></div>
+            <div class="featured-card-body">
+              <p class="featured-date">${escapeHtml(evt.dateTime)}</p>
+              <h2 class="featured-artist">${escapeHtml(evt.artist)}</h2>
+              <p class="featured-venue">${escapeHtml(evt.venue)}, ${escapeHtml(evt.city)}</p>
+            </div>
+          </div>
+        </article>
+      `
+      )
+      .join('');
   }
 
   const q = searchQuery.trim().toLowerCase();
@@ -625,8 +629,8 @@ function renderDiscover() {
       <article class="recent-card" onclick="openEventDetails('${evt.id}')" title="${escapeHtml(evt.artist)}">
         <div class="recent-thumb-wrap">
           <div class="recent-hot-badge">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 2c1 3 4 4.5 4 8a4 4 0 1 1-8 0c0-1.6.7-3 1.5-4 .3 1.2 1.2 2 2 2-.2-2 .5-4 .5-6z" />
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M13.5 2.2c.4 2.7 2.8 4.4 4.1 6.7 1 1.8 1.2 4.1.3 6.2-1.1 2.7-3.6 4.4-6.4 4.4-3.7 0-6.5-2.7-6.5-6.4 0-2.6 1.2-4.8 3.2-6.4.2 1.5 1 2.5 2.1 3-.2-2.8 1-5.4 3.2-7.5zm-1.6 14.3c1.6 0 2.7-1.1 2.7-2.6 0-1.1-.6-2-1.5-2.9-.1 1-.6 1.7-1.3 2-.5-.8-.6-1.6-.3-2.5-1.1.8-1.7 1.9-1.7 3.2 0 1.6 1 2.8 2.1 2.8z" />
             </svg>
           </div>
           <img src="${escapeHtml(evt.thumb || 'assets/concert_1.jpg')}" alt="${escapeHtml(evt.artist)}" class="recent-thumb-img" />
