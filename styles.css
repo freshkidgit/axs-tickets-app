@@ -1209,6 +1209,270 @@ button {
   text-align: center;
 }
 
+/* ==================== TRANSFER FLOW (Exact Light Theme from Team Screenshots) ==================== */
+#view-transfer {
+  background: #f4f5f7;
+  color: #111827;
+  min-height: 100%;
+}
+
+#view-transfer .app-bar {
+  background: #ffffff;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+#view-transfer .bar-btn {
+  color: #07264d;
+}
+
+#view-transfer .c-step {
+  border-color: #cbd5e1;
+  color: #64748b;
+  background: #ffffff;
+}
+
+#view-transfer .c-step.done {
+  background: #07264d;
+  border-color: #07264d;
+  color: #ffffff;
+}
+
+#view-transfer .c-pill {
+  background: #07264d;
+  border-color: #07264d;
+  color: #ffffff;
+}
+
+#view-transfer .c-line {
+  background: #d5dbe3;
+}
+
+#view-transfer .c-line.done {
+  background: #07264d;
+}
+
+#view-transfer .event-strip {
+  background: #eef0f4;
+  border-top: none;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+#view-transfer .strip-info strong {
+  color: #111827;
+}
+
+#view-transfer .strip-info p {
+  color: #4b5563;
+}
+
+#view-transfer .ticket-badge-box {
+  background: #6b7280;
+  color: #ffffff;
+}
+
+#view-transfer .flow-title {
+  color: #07264d;
+}
+
+#view-transfer .flow-section-head h3 {
+  color: #111827;
+}
+
+#view-transfer .blue-text-btn {
+  color: #0066cc;
+}
+
+#view-transfer .blue-outlined-card {
+  background: #ffffff;
+  border: 1.5px solid #0066cc;
+  border-radius: 10px;
+}
+
+#view-transfer .card-event-meta strong {
+  color: #07264d;
+}
+
+#view-transfer .card-event-meta span {
+  color: #4b5563;
+}
+
+#view-transfer .seat-check-head {
+  background: #f1f3f6;
+  color: #374151;
+  border-top: 1px solid #e5e7eb;
+  border-bottom: 1px solid #e5e7eb;
+  padding: 10px 8px;
+  font-weight: 600;
+}
+
+#view-transfer .seat-check-row {
+  color: #111827;
+  border-bottom: 1px solid #f1f5f9;
+  padding: 12px 8px;
+}
+
+#view-transfer .seat-tier-txt {
+  color: #6b7280;
+}
+
+#view-transfer .field-block-label {
+  color: #111827;
+}
+
+#view-transfer .pill-select-dark {
+  background: #ffffff;
+  border: 1px solid #d1d5db;
+  color: #0066cc;
+}
+
+#view-transfer .mini-dark-select {
+  background: #ffffff;
+  border: 1px solid #d1d5db;
+  color: #07264d;
+}
+
+#view-transfer .inline-form-rows {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+}
+
+#view-transfer .inline-row {
+  border-bottom: 1px solid #f1f5f9;
+}
+
+#view-transfer .inline-row label {
+  color: #374151;
+}
+
+#view-transfer .inline-row input {
+  color: #111827;
+}
+
+#view-transfer .inline-row input::placeholder {
+  color: #9ca3af;
+}
+
+#view-transfer .dark-textarea {
+  background: #ffffff;
+  border: 1px solid #d1d5db;
+  color: #111827;
+}
+
+#view-transfer .navy-table-card,
+#view-transfer .navy-options-list {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  color: #111827;
+}
+
+#view-transfer .n-table-head {
+  background: #f1f3f6;
+  color: #4b5563;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+#view-transfer .n-opt-row {
+  border-bottom: 1px solid #f1f5f9;
+}
+
+#view-transfer .n-opt-row strong {
+  color: #111827;
+}
+
+#view-transfer .n-opt-row p {
+  color: #4b5563;
+}
+
+#view-transfer .pill-blue-full {
+  background: #0066cc;
+  color: #ffffff;
+}
+
+#view-transfer .pill-blue-full:disabled {
+  background: #d9dce1;
+  color: #6b7280;
+}
+
+#view-transfer .helper-caption {
+  color: #4b5563;
+}
+
+#view-transfer #transferStepSuccess {
+  background: #ffffff;
+  min-height: calc(100vh - 60px);
+}
+
+#view-transfer .success-h {
+  color: #07264d;
+}
+
+#view-transfer .success-sub {
+  color: #374151;
+}
+
+#view-transfer .success-body {
+  color: #4b5563;
+}
+
+#view-transfer .error-msg {
+  color: #dc2626;
+}
+
+/* White Verify Modal matching Transfer Flow */
+#verifyModal .verify-modal-sheet {
+  background: #ffffff;
+  color: #111827;
+  border-top: 1px solid #e5e7eb;
+}
+
+#verifyModal .bar-btn {
+  color: #07264d;
+}
+
+#verifyModal .verify-heading {
+  color: #07264d;
+}
+
+#verifyModal .verify-copy {
+  color: #4b5563;
+}
+
+#verifyModal .verify-copy strong {
+  color: #111827;
+}
+
+#verifyModal .inline-blue-link {
+  color: #0066cc;
+}
+
+#verifyModal .verify-phone-box {
+  background: #ffffff;
+  border: 1px solid #d1d5db;
+}
+
+#verifyModal .uk-flag-box {
+  color: #111827;
+  border-right: 1px solid #d1d5db;
+}
+
+#verifyModal .verify-phone-box input {
+  color: #6b7280;
+}
+
+#verifyModal .waiting-code-msg {
+  color: #0066cc;
+}
+
+#verifyModal .otp-dark-input {
+  background: #f9fafb;
+  color: #07264d;
+  border: 1.5px solid #0066cc;
+}
+
+#verifyModal .error-msg {
+  color: #dc2626;
+}
+
 .transfer-step {
   display: none;
 }

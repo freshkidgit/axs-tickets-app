@@ -1188,8 +1188,8 @@ function triggerVerificationCode(channel) {
   transferState.generatedCode = code;
 
   transferState.codeTimer = setTimeout(() => {
-    statusEl.textContent = 'Code received! Enter the 6-digit code below.';
-    document.getElementById('smsPushText').innerHTML = `Your AXS verification code is <strong>${code}</strong>. Tap to fill.`;
+    statusEl.textContent = 'Verification code sent. Enter the 6-digit code below.';
+    document.getElementById('smsPushText').innerHTML = `AXS: Your verification code is <strong>${code}</strong>. Don't share this code with anyone.`;
     document.getElementById('smsPushBanner').classList.remove('hidden');
   }, 2500);
 }
