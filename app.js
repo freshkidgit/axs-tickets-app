@@ -118,6 +118,7 @@ const DEFAULT_EVENTS = [
 ];
 
 let currentUser = null;
+let loadedSupabaseUserId = null;
 let authMode = 'login';
 let eventsData = loadLocalEvents();
 let userProfile = loadLocalProfile();
@@ -142,10 +143,14 @@ let transferState = {
   lastReceipt: null
 };
 
-// ==================== LOCAL FALLBACK STORAGE ====================
-function loadLocalEvents() {
+// ==================== LOCAL FALLBACK STORAGE (PER-ACCOUNT SAFE) ====================
+function getEventsStorageKey(userId = currentUser?.id) {
+  return userId ? `${STORAGE_KEY_EVENTS}_${userId}` : STORAGE_KEY_EVENTS;
+}
+
+function loadLocalEvents(userId = null) {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY_EVENTS);
+    const raw = localStorage.getItem(getEventsStorageKey(userId));
     if (raw) {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed) && parsed.length > 0) return parsed;
@@ -154,8 +159,15 @@ function loadLocalEvents() {
   return JSON.parse(JSON.stringify(DEFAULT_EVENTS));
 }
 
-function saveLocalEvents() {
-  localStorage.setItem(STORAGE_KEY_EVENTS, JSON.stringify(eventsData));
+function saveLocalEvents(userId = currentUser?.id) {
+  try {
+    localStorage.setItem(getEventsStorageKey(userId), JSON.stringify(eventsData));
+    return true;
+  } catch (err) {
+    console.error('Local storage save error:', err);
+    showToast('Storage full—try a smaller image.');
+    return false;
+  }
 }
 
 function loadLocalProfile() {
@@ -201,11 +213,14 @@ document.addEventListener('DOMContentLoaded', async () => {
       await handleUserSignedIn(data.session.user);
     }
     sb.auth.onAuthStateChange(async (event, session) => {
-      if (event === 'SIGNED_IN' && session?.user) {
-        await handleUserSignedIn(session.user);
+      if ((event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') && session?.user) {
+        if (loadedSupabaseUserId !== session.user.id) {
+          await handleUserSignedIn(session.user);
+        }
       } else if (event === 'SIGNED_OUT') {
         currentUser = null;
-        eventsData = loadLocalEvents();
+        loadedSupabaseUserId = null;
+        eventsData = loadLocalEvents(null);
         userProfile = loadLocalProfile();
         transferHistory = loadLocalTransfers();
         updateAuthUI();
@@ -227,6 +242,7 @@ function renderAllViews() {
 // ==================== SUPABASE AUTH & DATA SYNC ====================
 async function handleUserSignedIn(user) {
   currentUser = user;
+  loadedSupabaseUserId = user.id;
   updateAuthUI();
   await loadUserDataFromSupabase(user);
 }
@@ -293,13 +309,16 @@ async function loadUserDataFromSupabase(user) {
   }
 
   // 2. Events
-  const { data: evts } = await sb
+  const { data: evts, error: evtsErr } = await sb
     .from('axs_events')
     .select('*')
     .eq('user_id', user.id)
     .order('created_at', { ascending: true });
 
-  if (evts && evts.length > 0) {
+  if (evtsErr) {
+    console.error('Supabase load events error:', evtsErr);
+    eventsData = loadLocalEvents(user.id);
+  } else if (evts && evts.length > 0) {
     eventsData = evts.map((r) => ({
       id: r.id,
       artist: r.artist,
@@ -310,15 +329,21 @@ async function loadUserDataFromSupabase(user) {
       address: r.address || `${r.venue}, ${r.city}`,
       gate: r.gate || 'Gate B',
       thumb: r.thumb || 'assets/concert_1.jpg',
+      genre: r.genre || 'music',
       featured: Boolean(r.featured),
       seats: Array.isArray(r.seats) ? r.seats : []
     }));
+    saveLocalEvents(user.id);
   } else {
-    // Seed default events for this new account
-    eventsData = DEFAULT_EVENTS.map((d) => ({
-      ...JSON.parse(JSON.stringify(d)),
-      id: `${d.id}-${user.id.slice(0, 6)}`
-    }));
+    // Seed default events only when this account truly has 0 rows in Supabase
+    const cached = loadLocalEvents(user.id);
+    const hasCustomLocal = localStorage.getItem(getEventsStorageKey(user.id));
+    eventsData = hasCustomLocal
+      ? cached
+      : DEFAULT_EVENTS.map((d) => ({
+          ...JSON.parse(JSON.stringify(d)),
+          id: `${d.id}-${user.id.slice(0, 6)}`
+        }));
     const rows = eventsData.map((ev) => ({
       id: ev.id,
       user_id: user.id,
@@ -330,10 +355,12 @@ async function loadUserDataFromSupabase(user) {
       address: ev.address,
       gate: ev.gate,
       thumb: ev.thumb,
-      featured: ev.featured,
+      genre: ev.genre || 'music',
+      featured: Boolean(ev.featured),
       seats: ev.seats
     }));
-    await sb.from('axs_events').insert(rows);
+    await sb.from('axs_events').upsert(rows);
+    saveLocalEvents(user.id);
   }
 
   // 3. Transfers
@@ -1257,20 +1284,62 @@ function finishTransferFlow() {
   navigateTo('discover');
 }
 
-// ==================== SETTINGS: ADD / EDIT / DELETE TICKETS & EVENTS ====================
+// ==================== SETTINGS: TICKET STUDIO (ADD / EDIT / DELETE + DEVICE IMAGE UPLOAD) ====================
+function syncThumbPreview(url) {
+  const preview = document.getElementById('formThumbPreview');
+  if (preview) preview.src = (url || '').trim() || 'assets/u2_banner.jpg';
+}
+
+function applyEventPresetThumb(url) {
+  document.getElementById('formThumb').value = url;
+  syncThumbPreview(url);
+}
+
+function handleEventImageUpload(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      // Compress/resize cleanly so device photos save reliably in Supabase & localStorage
+      const maxWidth = 900;
+      const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      const compressed = canvas.toDataURL('image/jpeg', 0.82);
+      document.getElementById('formThumb').value = compressed;
+      syncThumbPreview(compressed);
+      showToast('Image loaded from device!');
+    };
+    img.onerror = () => {
+      document.getElementById('formThumb').value = reader.result;
+      syncThumbPreview(reader.result);
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+
 function renderSettingsEventsList() {
   document.getElementById('manageEventsCount').textContent = `${eventsData.length} events`;
   document.getElementById('manageEventsList').innerHTML = eventsData
     .map(
       (evt) => `
       <div class="manage-row">
-        <div class="manage-row-info">
-          <strong>${escapeHtml(evt.artist)} ${evt.featured ? '★' : ''}</strong>
-          <span>${escapeHtml(evt.dateTime)} • ${escapeHtml(evt.venue)} (${evt.seats.length} tickets)</span>
+        <div class="manage-row-left">
+          <img src="${escapeHtml(evt.thumb || 'assets/u2_banner.jpg')}" alt="" class="manage-row-thumb" />
+          <div class="manage-row-info">
+            <strong>${escapeHtml(evt.artist)} ${evt.featured ? '★' : ''}</strong>
+            <span>${escapeHtml(evt.dateTime)} • ${escapeHtml(evt.venue)} (${evt.seats.length} ticket${evt.seats.length === 1 ? '' : 's'})</span>
+          </div>
         </div>
         <div class="manage-row-btns">
-          <button class="mini-btn" onclick="editEventInSettings('${evt.id}')">Edit</button>
-          <button class="mini-btn del" onclick="deleteEventFromSettings('${evt.id}')">Delete</button>
+          <button class="mini-btn" type="button" onclick="editEventInSettings('${evt.id}')">Edit</button>
+          <button class="mini-btn del" type="button" onclick="deleteEventFromSettings('${evt.id}')">Delete</button>
         </div>
       </div>
     `
@@ -1285,12 +1354,15 @@ async function saveEventFromSettings(e) {
   const dateTime = document.getElementById('formDateTime').value.trim();
   const venue = document.getElementById('formVenue').value.trim();
   const city = document.getElementById('formCity').value.trim();
-  const sec = document.getElementById('formSec').value.trim() || '111';
-  const row = document.getElementById('formRow').value.trim() || 'D';
+  const address = document.getElementById('formAddress')?.value.trim() || `${venue}, ${city}`;
+  const genre = document.getElementById('formGenre')?.value || 'music';
+  const tier = document.getElementById('formTier')?.value.trim() || 'Standard Admission';
+  const sec = document.getElementById('formSec').value.trim() || 'GA';
+  const row = document.getElementById('formRow').value.trim();
   const seatsRaw = document.getElementById('formSeats').value.trim() || '1';
-  const gate = document.getElementById('formGate').value.trim() || 'Gate B';
+  const gate = document.getElementById('formGate').value.trim() || 'MAIN ENTRANCE';
   const doors = document.getElementById('formDoors').value.trim() || '7:00 PM';
-  const thumb = document.getElementById('formThumb').value.trim() || 'assets/concert_1.jpg';
+  const thumb = document.getElementById('formThumb').value.trim() || 'assets/u2_banner.jpg';
   const featured = document.getElementById('formFeatured').checked;
 
   const builtSeats = seatsRaw
@@ -1302,11 +1374,14 @@ async function saveEventFromSettings(e) {
       sec,
       row,
       seat: num,
-      tier: 'Standard'
+      tier
     }));
 
   if (featured) {
     eventsData.forEach((ev) => { ev.featured = false; });
+    if (sb && currentUser) {
+      await sb.from('axs_events').update({ featured: false }).eq('user_id', currentUser.id);
+    }
   }
 
   let savedEvt;
@@ -1319,7 +1394,8 @@ async function saveEventFromSettings(e) {
         dateTime,
         venue,
         city,
-        address: `${venue}, ${city}`,
+        address,
+        genre,
         gate,
         doors,
         thumb,
@@ -1328,7 +1404,6 @@ async function saveEventFromSettings(e) {
       };
       savedEvt = eventsData[idx];
     }
-    showToast(`Updated "${artist}"`);
   } else {
     savedEvt = {
       id: `evt-${Date.now()}`,
@@ -1336,7 +1411,8 @@ async function saveEventFromSettings(e) {
       dateTime,
       venue,
       city,
-      address: `${venue}, ${city}`,
+      address,
+      genre,
       gate,
       doors,
       thumb,
@@ -1344,13 +1420,12 @@ async function saveEventFromSettings(e) {
       seats: builtSeats
     };
     eventsData.unshift(savedEvt);
-    showToast(`Added "${artist}"`);
   }
 
-  saveLocalEvents();
+  saveLocalEvents(currentUser?.id);
 
   if (sb && currentUser && savedEvt) {
-    await sb.from('axs_events').upsert({
+    const { error } = await sb.from('axs_events').upsert({
       id: savedEvt.id,
       user_id: currentUser.id,
       artist: savedEvt.artist,
@@ -1361,11 +1436,21 @@ async function saveEventFromSettings(e) {
       address: savedEvt.address,
       gate: savedEvt.gate,
       thumb: savedEvt.thumb,
+      genre: savedEvt.genre,
       featured: savedEvt.featured,
       seats: savedEvt.seats
     });
+    if (error) {
+      console.error('Supabase save event error:', error);
+      showToast(`Saved locally (Sync error: ${error.message})`);
+    } else {
+      showToast(editId ? `Updated "${artist}" in your account` : `Saved "${artist}" to your account`);
+    }
+  } else {
+    showToast(editId ? `Updated "${artist}"` : `Added "${artist}"`);
   }
 
+  activeTicketEventId = savedEvt.id;
   resetEventForm();
   renderAllViews();
 }
@@ -1378,15 +1463,19 @@ function editEventInSettings(eventId) {
   document.getElementById('formDateTime').value = evt.dateTime;
   document.getElementById('formVenue').value = evt.venue;
   document.getElementById('formCity').value = evt.city;
-  document.getElementById('formSec').value = evt.seats[0]?.sec || '111';
-  document.getElementById('formRow').value = evt.seats[0]?.row || 'D';
-  document.getElementById('formSeats').value = evt.seats.map((s) => s.seat).join(', ');
-  document.getElementById('formGate').value = evt.gate || 'Gate B';
+  if (document.getElementById('formAddress')) document.getElementById('formAddress').value = evt.address || '';
+  if (document.getElementById('formGenre')) document.getElementById('formGenre').value = evt.genre || 'music';
+  if (document.getElementById('formTier')) document.getElementById('formTier').value = evt.seats[0]?.tier || 'Standard Admission';
+  document.getElementById('formSec').value = evt.seats[0]?.sec || 'GA';
+  document.getElementById('formRow').value = evt.seats[0]?.row || '';
+  document.getElementById('formSeats').value = evt.seats.map((s) => s.seat).filter(Boolean).join(', ') || '1';
+  document.getElementById('formGate').value = evt.gate || 'MAIN ENTRANCE';
   document.getElementById('formDoors').value = evt.doors || '7:00 PM';
-  document.getElementById('formThumb').value = evt.thumb || 'assets/concert_1.jpg';
+  document.getElementById('formThumb').value = evt.thumb || 'assets/u2_banner.jpg';
+  syncThumbPreview(evt.thumb || 'assets/u2_banner.jpg');
   document.getElementById('formFeatured').checked = Boolean(evt.featured);
 
-  document.getElementById('eventFormHeading').textContent = `Edit: ${evt.artist}`;
+  document.getElementById('eventFormHeading').textContent = `Edit Ticket — ${evt.artist}`;
   document.getElementById('saveEventSubmitBtn').textContent = 'Save Ticket Changes';
   document.getElementById('cancelEditEventBtn').classList.remove('hidden');
 
@@ -1405,22 +1494,25 @@ async function deleteEventFromSettings(eventId) {
     transferState.eventId = eventsData[0].id;
     transferState.selectedSeatIds = eventsData[0].seats[0] ? [eventsData[0].seats[0].id] : [];
   }
-  saveLocalEvents();
+  saveLocalEvents(currentUser?.id);
 
   if (sb && currentUser) {
     await sb.from('axs_events').delete().eq('id', eventId).eq('user_id', currentUser.id);
   }
 
   renderAllViews();
-  showToast('Event deleted');
+  showToast('Ticket deleted');
 }
 
 function resetEventForm() {
   document.getElementById('eventManagerForm').reset();
   document.getElementById('editEventId').value = '';
-  document.getElementById('formThumb').value = 'assets/concert_1.jpg';
-  document.getElementById('eventFormHeading').textContent = 'Add / Edit Tickets';
-  document.getElementById('saveEventSubmitBtn').textContent = 'Add Ticket / Event';
+  document.getElementById('formThumb').value = 'assets/u2_banner.jpg';
+  syncThumbPreview('assets/u2_banner.jpg');
+  if (document.getElementById('formTier')) document.getElementById('formTier').value = 'Standard Admission';
+  if (document.getElementById('formGate')) document.getElementById('formGate').value = 'MAIN ENTRANCE';
+  document.getElementById('eventFormHeading').textContent = 'Ticket Studio — Add Ticket';
+  document.getElementById('saveEventSubmitBtn').textContent = 'Add Ticket to Account';
   document.getElementById('cancelEditEventBtn').classList.add('hidden');
 }
 
