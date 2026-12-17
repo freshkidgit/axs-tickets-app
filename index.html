@@ -142,11 +142,9 @@
           <button class="u-tab" id="tabBtnInfo" onclick="switchTicketTab('info')">Event Info</button>
         </div>
 
-        <!-- Tab 1: Scan for Entry -->
+        <!-- Tab 1: Scan for Entry + Stacked Ticket Cards -->
         <div id="ticketPanelScan" class="ticket-panel active">
-          <div class="pass-switcher" id="ticketPassPills"></div>
-
-          <div class="scan-card">
+          <div class="mobile-id-hero">
             <div class="scan-card-top">
               <span class="scan-title">Scan for Entry</span>
               <button class="refresh-btn" onclick="refreshQrCode(true)" aria-label="Refresh QR Code">
@@ -164,37 +162,19 @@
 
             <div class="mobile-id-title">axs Mobile ID</div>
             <p class="mobile-id-sub">
-              Screenshots won't work.<br />
-              Your code refreshes every <span id="qrCountdown">60</span> seconds.
+              Screenshots won't work,<br />
+              your code refreshes every <span id="qrCountdown">60</span> seconds.
             </p>
 
             <div class="scan-btn-row">
               <button class="pill-blue-btn" onclick="startTransferFromTicket()">Transfer</button>
               <button class="pill-blue-btn" onclick="startSellFromTicket()">Sell</button>
             </div>
-
-            <div class="purple-gate-bar" id="ticketGateBanner">Entry: Gate B</div>
-
-            <div class="ticket-seat-grid">
-              <div class="t-seat-col">
-                <span class="t-seat-top">Standard</span>
-                <span class="t-seat-lbl">SEC</span>
-                <span class="t-seat-val" id="ticketSecVal">111</span>
-              </div>
-              <div class="t-seat-col">
-                <span class="t-seat-top">&nbsp;</span>
-                <span class="t-seat-lbl">ROW</span>
-                <span class="t-seat-val" id="ticketRowVal">4</span>
-              </div>
-              <div class="t-seat-col">
-                <span class="t-seat-top">Admissions</span>
-                <span class="t-seat-lbl">SEAT</span>
-                <span class="t-seat-val" id="ticketSeatVal">13</span>
-              </div>
-            </div>
-
-            <p class="barcode-note">Barcode will load after your ticket is scanned</p>
           </div>
+
+          <!-- Stacked Ticket Cards (One card per ticket, matching screenshot) -->
+          <div id="ticketCardsStack" class="ticket-cards-stack"></div>
+          <p class="barcode-note" style="text-align:center;padding-bottom:20px;">Barcode will load after your ticket is scanned</p>
         </div>
 
         <!-- Tab 2: Event Info (Screenshot 4) -->

@@ -791,35 +791,63 @@ function renderActiveTicketView() {
   if (!evt) return;
 
   activeTicketEventId = evt.id;
-  const seats = evt.seats.length ? evt.seats : [{ id: 's0', sec: '111', row: '4', seat: '13', tier: 'Standard' }];
-  if (activeSeatIndex >= seats.length) activeSeatIndex = 0;
-  const seat = seats[activeSeatIndex];
+  const seats = evt.seats.length
+    ? evt.seats
+    : [{ id: 's0', sec: 'GA', row: '', seat: '', tier: 'Standard Admission' }];
 
   document.getElementById('activeTicketArtist').textContent = evt.artist;
   document.getElementById('activeTicketMeta').textContent = `${evt.dateTime} | ${evt.venue}`;
   document.getElementById('tabBtnTickets').textContent = `Tickets (${seats.length})`;
-
-  document.getElementById('ticketGateBanner').textContent = `Entry: ${evt.gate || 'Gate B'}`;
-  document.getElementById('ticketSecVal').textContent = seat.sec;
-  document.getElementById('ticketRowVal').textContent = seat.row;
-  document.getElementById('ticketSeatVal').textContent = seat.seat;
 
   document.getElementById('infoDoorsTime').textContent = `Doors Open @ ${evt.doors || '7:00 PM'}`;
   document.getElementById('infoVenueName').textContent = evt.venue;
   document.getElementById('mapPinLabel').textContent = evt.venue;
   document.getElementById('infoVenueAddress').textContent = evt.address || `${evt.venue}, ${evt.city}`;
 
-  document.getElementById('ticketPassPills').innerHTML = seats
-    .map(
-      (s, idx) => `
-      <button class="pass-dot-btn ${idx === activeSeatIndex ? 'active' : ''}" onclick="selectTicketPass(${idx})">
-        Sec ${escapeHtml(s.sec)} • ${escapeHtml(s.seat)}
-      </button>
-    `
-    )
-    .join('');
+  const stackEl = document.getElementById('ticketCardsStack');
+  if (stackEl) {
+    const gateText = evt.gate || 'MAIN ENTRANCE';
+    stackEl.innerHTML = seats
+      .map((s) => {
+        const isGA = String(s.sec).toUpperCase() === 'GA' || (!s.row && !s.seat);
+        const tierLabel = s.tier || 'Standard Admission';
+        const seatBody = isGA
+          ? `
+            <div class="stacked-sec-only">
+              <span class="stacked-sec-lbl">SECTION</span>
+              <span class="stacked-sec-val">${escapeHtml(s.sec)}</span>
+            </div>
+          `
+          : `
+            <div class="ticket-seat-grid" style="padding-bottom:0;">
+              <div class="t-seat-col">
+                <span class="t-seat-lbl">SEC</span>
+                <span class="t-seat-val">${escapeHtml(s.sec)}</span>
+              </div>
+              <div class="t-seat-col">
+                <span class="t-seat-lbl">ROW</span>
+                <span class="t-seat-val">${escapeHtml(s.row || '-')}</span>
+              </div>
+              <div class="t-seat-col">
+                <span class="t-seat-lbl">SEAT</span>
+                <span class="t-seat-val">${escapeHtml(s.seat || '-')}</span>
+              </div>
+            </div>
+          `;
+        return `
+          <div class="stacked-ticket-card">
+            <div class="stacked-gate-bar">Entry: ${escapeHtml(gateText)}</div>
+            <div class="stacked-ticket-body">
+              <div class="stacked-tier">${escapeHtml(tierLabel)}</div>
+              ${seatBody}
+            </div>
+          </div>
+        `;
+      })
+      .join('');
+  }
 
-  drawQrCode(`${evt.id}-${seat.sec}-${seat.row}-${seat.seat}-${Math.floor(Date.now() / 60000)}`);
+  drawQrCode(`${evt.id}-${seats[0].sec}-${seats[0].row}-${seats[0].seat}-${Math.floor(Date.now() / 60000)}`);
 }
 
 function selectTicketPass(idx) {
