@@ -143,9 +143,41 @@ let transferState = {
   lastReceipt: null
 };
 
-// ==================== LOCAL FALLBACK STORAGE (PER-ACCOUNT SAFE) ====================
+// ==================== LOCAL FALLBACK STORAGE (PER-ACCOUNT SAFE + LEGACY RECOVERY) ====================
+const LEGACY_EVENT_KEYS = [
+  'axs_mobile_events_v6',
+  'axs_mobile_events_v5',
+  'axs_mobile_events_v4',
+  'axs_mobile_events_v3',
+  'axs_mobile_events_v2'
+];
+
 function getEventsStorageKey(userId = currentUser?.id) {
   return userId ? `${STORAGE_KEY_EVENTS}_${userId}` : STORAGE_KEY_EVENTS;
+}
+
+function collectLegacyCustomEvents() {
+  const defaultIds = new Set(DEFAULT_EVENTS.map((d) => d.id));
+  const recovered = [];
+  const seenIds = new Set();
+
+  for (const key of LEGACY_EVENT_KEYS) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) continue;
+      const arr = JSON.parse(raw);
+      if (!Array.isArray(arr)) continue;
+      for (const ev of arr) {
+        if (!ev || !ev.id || seenIds.has(ev.id)) continue;
+        // Keep user-created events (timestamp IDs or non-default IDs)
+        if (/^evt-\d{10,}/.test(ev.id) || !defaultIds.has(ev.id)) {
+          seenIds.add(ev.id);
+          recovered.push(ev);
+        }
+      }
+    } catch (_) {}
+  }
+  return recovered;
 }
 
 function loadLocalEvents(userId = null) {
@@ -153,10 +185,25 @@ function loadLocalEvents(userId = null) {
     const raw = localStorage.getItem(getEventsStorageKey(userId));
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        const legacy = collectLegacyCustomEvents();
+        if (legacy.length > 0) {
+          const existingIds = new Set(parsed.map((e) => e.id));
+          const missing = legacy.filter((l) => !existingIds.has(l.id));
+          if (missing.length > 0) {
+            const merged = [...missing, ...parsed];
+            localStorage.setItem(getEventsStorageKey(userId), JSON.stringify(merged));
+            return merged;
+          }
+        }
+        return parsed;
+      }
     }
   } catch (_) {}
-  return JSON.parse(JSON.stringify(DEFAULT_EVENTS));
+
+  const defaults = JSON.parse(JSON.stringify(DEFAULT_EVENTS));
+  const legacy = collectLegacyCustomEvents();
+  return legacy.length > 0 ? [...legacy, ...defaults] : defaults;
 }
 
 function saveLocalEvents(userId = currentUser?.id) {
@@ -319,7 +366,7 @@ async function loadUserDataFromSupabase(user) {
     console.error('Supabase load events error:', evtsErr);
     eventsData = loadLocalEvents(user.id);
   } else if (evts && evts.length > 0) {
-    eventsData = evts.map((r) => ({
+    const dbEvents = evts.map((r) => ({
       id: r.id,
       artist: r.artist,
       dateTime: r.date_time,
@@ -333,6 +380,32 @@ async function loadUserDataFromSupabase(user) {
       featured: Boolean(r.featured),
       seats: Array.isArray(r.seats) ? r.seats : []
     }));
+    // Merge any locally-created custom events that haven't synced to Supabase yet
+    const localCustom = loadLocalEvents(user.id).filter((e) => /^evt-\d{10,}/.test(e.id));
+    const dbIds = new Set(dbEvents.map((e) => e.id));
+    const unsynced = localCustom.filter((e) => !dbIds.has(e.id));
+    if (unsynced.length > 0) {
+      await sb.from('axs_events').upsert(
+        unsynced.map((ev) => ({
+          id: ev.id,
+          user_id: user.id,
+          artist: ev.artist,
+          date_time: ev.dateTime,
+          doors: ev.doors,
+          venue: ev.venue,
+          city: ev.city,
+          address: ev.address,
+          gate: ev.gate,
+          thumb: ev.thumb,
+          genre: ev.genre || 'music',
+          featured: Boolean(ev.featured),
+          seats: ev.seats
+        }))
+      );
+      eventsData = [...unsynced, ...dbEvents];
+    } else {
+      eventsData = dbEvents;
+    }
     saveLocalEvents(user.id);
   } else {
     // Seed default events only when this account truly has 0 rows in Supabase
