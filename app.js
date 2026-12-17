@@ -736,9 +736,12 @@ function renderEventsHub() {
     }
     listEl.innerHTML = transferHistory
       .map(
-        (t) => `
+        (t) => {
+          const matchedEvt = eventsData.find((e) => e.artist === t.event);
+          const thumbSrc = t.thumb || matchedEvt?.thumb || 'assets/u2_banner.jpg';
+          return `
         <div class="hub-event-card">
-          <img src="assets/concert_2.jpg" alt="" class="hub-event-thumb" />
+          <img src="${escapeHtml(thumbSrc)}" alt="" class="hub-event-thumb" />
           <div class="hub-event-info">
             <span class="hub-new-badge">TRANSFERRED</span>
             <div class="hub-event-title">${escapeHtml(t.event)}</div>
@@ -746,7 +749,8 @@ function renderEventsHub() {
             <div class="hub-event-tickets">${escapeHtml(t.seats)}</div>
           </div>
         </div>
-      `
+      `;
+        }
       )
       .join('');
     return;
@@ -967,6 +971,8 @@ function startTransferFromTicket() {
 function startSellFromTicket() {
   const evt = eventsData.find((e) => e.id === activeTicketEventId);
   if (evt) {
+    const sellThumb = document.getElementById('sellBannerThumb');
+    if (sellThumb) sellThumb.src = evt.thumb || 'assets/u2_banner.jpg';
     document.getElementById('sellBannerArtist').textContent = evt.artist;
     document.getElementById('sellBannerMeta').textContent = `${evt.dateTime} | ${evt.venue}`;
   }
@@ -1007,6 +1013,14 @@ function renderTransferUI() {
 
   const evt = eventsData.find((e) => e.id === transferState.eventId) || eventsData[0];
   if (!evt) return;
+
+  const eventThumb = evt.thumb || 'assets/u2_banner.jpg';
+  const t1 = document.getElementById('step1EventThumb');
+  const t2 = document.getElementById('step2EventThumb');
+  const t3 = document.getElementById('step3EventThumb');
+  if (t1) t1.src = eventThumb;
+  if (t2) t2.src = eventThumb;
+  if (t3) t3.src = eventThumb;
 
   document.getElementById('step1EventTitle').textContent = evt.artist;
   document.getElementById('step1EventDate').textContent = evt.dateTime;
@@ -1244,6 +1258,7 @@ async function submitVerificationCode() {
   const receipt = {
     id: `TRF-${Date.now().toString().slice(-6)}`,
     event: evt ? evt.artist : 'Event',
+    thumb: evt ? evt.thumb : 'assets/u2_banner.jpg',
     recipient: `${transferState.recipient.firstName} ${transferState.recipient.lastName} (${transferState.recipient.email})`,
     seats: transferredSeats.map((s) => `Sec ${s.sec}, Row ${s.row}, Seat ${s.seat}`).join(' • ')
   };
