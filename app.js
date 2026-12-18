@@ -6,6 +6,13 @@ const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE
 const STORAGE_KEY_EVENTS = 'axs_mobile_events_v7';
 const STORAGE_KEY_PROFILE = 'axs_mobile_profile_v4';
 const STORAGE_KEY_TRANSFERS = 'axs_mobile_transfers_v3';
+const LEGACY_EVENT_KEYS = [
+  'axs_mobile_events_v6',
+  'axs_mobile_events_v5',
+  'axs_mobile_events_v4',
+  'axs_mobile_events_v3',
+  'axs_mobile_events_v2'
+];
 
 const DEFAULT_THEME = {
   bgApp: '#06102d',
@@ -144,14 +151,6 @@ let transferState = {
 };
 
 // ==================== LOCAL FALLBACK STORAGE (PER-ACCOUNT SAFE + LEGACY RECOVERY) ====================
-const LEGACY_EVENT_KEYS = [
-  'axs_mobile_events_v6',
-  'axs_mobile_events_v5',
-  'axs_mobile_events_v4',
-  'axs_mobile_events_v3',
-  'axs_mobile_events_v2'
-];
-
 function getEventsStorageKey(userId = currentUser?.id) {
   return userId ? `${STORAGE_KEY_EVENTS}_${userId}` : STORAGE_KEY_EVENTS;
 }

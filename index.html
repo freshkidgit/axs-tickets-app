@@ -587,75 +587,122 @@
             <button class="pill-blue-btn" type="button" onclick="saveProfileSettings()">Save &amp; Apply Personalization</button>
           </div>
 
-          <!-- Add / Edit Tickets & Events -->
-          <div class="navy-options-list">
-            <div class="flow-section-head" style="margin:0;">
-              <h3 class="settings-subhead" id="eventFormHeading">Add / Edit Tickets</h3>
-              <button id="cancelEditEventBtn" class="blue-text-btn hidden" type="button" onclick="resetEventForm()">Cancel</button>
+          <!-- Redesigned Detailed Ticket Studio (Add / Edit Tickets) -->
+          <div class="navy-options-list ticket-studio-card">
+            <div class="flow-section-head" style="margin:0 0 6px;">
+              <div>
+                <h3 class="settings-subhead" id="eventFormHeading">Ticket Studio — Add Ticket</h3>
+                <p class="studio-sub">Create or customize any ticket in your account</p>
+              </div>
+              <button id="cancelEditEventBtn" class="blue-text-btn hidden" type="button" onclick="resetEventForm()">Cancel Edit</button>
             </div>
+
             <form id="eventManagerForm" class="settings-form" onsubmit="saveEventFromSettings(event)">
               <input type="hidden" id="editEventId" value="" />
-              <label class="field-block-label">Artist / Event Name</label>
-              <input type="text" id="formArtist" class="dark-input" placeholder="e.g. Billie Eilish" required />
 
-              <label class="field-block-label">Date &amp; Time</label>
-              <input type="text" id="formDateTime" class="dark-input" placeholder="SAT DEC 19, 2026 – 8:00 PM" required />
-
-              <div class="two-col-inputs">
-                <div>
-                  <label class="field-block-label">Venue</label>
-                  <input type="text" id="formVenue" class="dark-input" placeholder="Crypto.com Arena" required />
+              <!-- 1. Artwork / Device Image Upload -->
+              <div class="studio-section">
+                <div class="studio-section-title">1. Event Artwork</div>
+                <div class="artwork-upload-box">
+                  <img id="formThumbPreview" src="assets/u2_banner.jpg" alt="Event preview" class="artwork-preview-thumb" />
+                  <div class="artwork-upload-controls">
+                    <label class="upload-device-btn" for="formThumbFile">
+                      Upload From Device
+                    </label>
+                    <input type="file" id="formThumbFile" accept="image/*" class="hidden" onchange="handleEventImageUpload(this)" />
+                    <select id="formThumbPreset" class="dark-input" onchange="applyEventPresetThumb(this.value)">
+                      <option value="assets/u2_banner.jpg">U2 Tour Banner</option>
+                      <option value="assets/straykids_banner.jpg">Stray Kids Banner</option>
+                      <option value="assets/lakers_banner.jpg">NBA Lakers Banner</option>
+                      <option value="assets/kings_banner.jpg">NHL Kings Banner</option>
+                      <option value="assets/dodgers_banner.jpg">MLB Dodgers Banner</option>
+                      <option value="assets/conan_banner.jpg">Festival / Concert Banner</option>
+                      <option value="assets/bieber_featured.jpg">Arena Spotlight</option>
+                    </select>
+                  </div>
                 </div>
-                <div>
-                  <label class="field-block-label">City</label>
-                  <input type="text" id="formCity" class="dark-input" placeholder="Los Angeles CA" required />
+                <input type="text" id="formThumb" class="dark-input" value="assets/u2_banner.jpg" placeholder="Or paste image URL (https://...)" oninput="syncThumbPreview(this.value)" />
+              </div>
+
+              <!-- 2. Event Information -->
+              <div class="studio-section">
+                <div class="studio-section-title">2. Event Details</div>
+                <label class="field-block-label">Artist / Event Name</label>
+                <input type="text" id="formArtist" class="dark-input" placeholder="e.g. Olivia Rodrigo: The Unraveled Tour" required />
+
+                <div class="two-col-inputs">
+                  <div>
+                    <label class="field-block-label">Date &amp; Time</label>
+                    <input type="text" id="formDateTime" class="dark-input" placeholder="Fri, Jul 10, 2026 • 7:00 PM" required />
+                  </div>
+                  <div>
+                    <label class="field-block-label">Doors Open</label>
+                    <input type="text" id="formDoors" class="dark-input" placeholder="6:00 PM" />
+                  </div>
+                </div>
+
+                <div class="two-col-inputs">
+                  <div>
+                    <label class="field-block-label">Venue</label>
+                    <input type="text" id="formVenue" class="dark-input" placeholder="T-Mobile Arena" required />
+                  </div>
+                  <div>
+                    <label class="field-block-label">City</label>
+                    <input type="text" id="formCity" class="dark-input" placeholder="Las Vegas, NV" required />
+                  </div>
+                </div>
+
+                <div class="two-col-inputs">
+                  <div>
+                    <label class="field-block-label">Category</label>
+                    <select id="formGenre" class="dark-input">
+                      <option value="music">Music / Concert</option>
+                      <option value="sports">Sports</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="field-block-label">Venue Address</label>
+                    <input type="text" id="formAddress" class="dark-input" placeholder="Optional full street address" />
+                  </div>
                 </div>
               </div>
 
-              <div class="three-col-inputs">
-                <div>
-                  <label class="field-block-label">Sec</label>
-                  <input type="text" id="formSec" class="dark-input" placeholder="111" required />
+              <!-- 3. Ticket & Seat Configuration -->
+              <div class="studio-section">
+                <div class="studio-section-title">3. Ticket &amp; Seat Info</div>
+                <div class="two-col-inputs">
+                  <div>
+                    <label class="field-block-label">Admission Tier</label>
+                    <input type="text" id="formTier" class="dark-input" placeholder="Standard Admission" value="Standard Admission" />
+                  </div>
+                  <div>
+                    <label class="field-block-label">Entry Gate</label>
+                    <input type="text" id="formGate" class="dark-input" placeholder="MAIN ENTRANCE" value="MAIN ENTRANCE" />
+                  </div>
                 </div>
-                <div>
-                  <label class="field-block-label">Row</label>
-                  <input type="text" id="formRow" class="dark-input" placeholder="D" required />
+
+                <div class="three-col-inputs">
+                  <div>
+                    <label class="field-block-label">Section</label>
+                    <input type="text" id="formSec" class="dark-input" placeholder="GA or 111" required />
+                  </div>
+                  <div>
+                    <label class="field-block-label">Row (opt.)</label>
+                    <input type="text" id="formRow" class="dark-input" placeholder="A or blank" />
+                  </div>
+                  <div>
+                    <label class="field-block-label">Seats</label>
+                    <input type="text" id="formSeats" class="dark-input" placeholder="1, 2, 3" required />
+                  </div>
                 </div>
-                <div>
-                  <label class="field-block-label">Seats</label>
-                  <input type="text" id="formSeats" class="dark-input" placeholder="328, 329" required />
-                </div>
+
+                <label class="checkbox-inline">
+                  <input type="checkbox" id="formFeatured" />
+                  <span>Set as Hero / Featured Ticket</span>
+                </label>
               </div>
 
-              <div class="two-col-inputs">
-                <div>
-                  <label class="field-block-label">Entry Gate</label>
-                  <input type="text" id="formGate" class="dark-input" placeholder="Gate B" />
-                </div>
-                <div>
-                  <label class="field-block-label">Doors Open</label>
-                  <input type="text" id="formDoors" class="dark-input" placeholder="7:00 PM" />
-                </div>
-              </div>
-
-              <label class="field-block-label">Event Image URL or Preset</label>
-              <select id="formThumbPreset" class="dark-input" onchange="document.getElementById('formThumb').value = this.value">
-                <option value="assets/u2_banner.jpg">U2 Tour Banner</option>
-                <option value="assets/straykids_banner.jpg">Stray Kids Banner</option>
-                <option value="assets/lakers_banner.jpg">NBA Lakers Banner</option>
-                <option value="assets/kings_banner.jpg">NHL Kings Banner</option>
-                <option value="assets/dodgers_banner.jpg">MLB Dodgers Banner</option>
-                <option value="assets/conan_banner.jpg">Festival / Concert Banner</option>
-                <option value="assets/bieber_featured.jpg">Arena Spotlight (Blue/Purple)</option>
-              </select>
-              <input type="text" id="formThumb" class="dark-input" value="assets/u2_banner.jpg" placeholder="assets/u2_banner.jpg or https://..." />
-
-              <label class="checkbox-inline">
-                <input type="checkbox" id="formFeatured" />
-                <span>Set as Featured Home Event</span>
-              </label>
-
-              <button class="pill-blue-full" type="submit" id="saveEventSubmitBtn">Add Ticket / Event</button>
+              <button class="pill-blue-full" type="submit" id="saveEventSubmitBtn">Add Ticket to Account</button>
             </form>
           </div>
 
